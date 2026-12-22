@@ -1,0 +1,157 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@layer base {
+  :root {
+    --background: 220 20% 97%;
+    --foreground: 220 25% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 25% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 10%;
+
+    --primary: 230 80% 56%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 14% 92%;
+    --secondary-foreground: 220 25% 10%;
+
+    --muted: 220 14% 95%;
+    --muted-foreground: 220 10% 46%;
+
+    --accent: 230 80% 96%;
+    --accent-foreground: 230 80% 40%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 90%;
+    --input: 220 13% 90%;
+    --ring: 230 80% 56%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 10% 40%;
+    --sidebar-primary: 230 80% 56%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 230 80% 96%;
+    --sidebar-accent-foreground: 230 80% 40%;
+    --sidebar-border: 220 13% 93%;
+    --sidebar-ring: 230 80% 56%;
+
+    /* Custom tokens */
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
+
+    /* Attendance colors */
+    --attendance-present: 142 71% 45%;
+    --attendance-late: 38 92% 50%;
+    --attendance-absent: 0 72% 51%;
+    --attendance-leave: 217 91% 60%;
+    --attendance-weekend: 220 14% 80%;
+  }
+
+  .dark {
+    --background: 224 30% 8%;
+    --foreground: 210 40% 95%;
+
+    --card: 224 30% 12%;
+    --card-foreground: 210 40% 95%;
+
+    --popover: 224 30% 12%;
+    --popover-foreground: 210 40% 95%;
+
+    --primary: 230 80% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 224 20% 18%;
+    --secondary-foreground: 210 40% 95%;
+
+    --muted: 224 20% 16%;
+    --muted-foreground: 220 10% 55%;
+
+    --accent: 230 40% 20%;
+    --accent-foreground: 230 80% 70%;
+
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 224 20% 18%;
+    --input: 224 20% 18%;
+    --ring: 230 80% 60%;
+
+    --sidebar-background: 224 30% 10%;
+    --sidebar-foreground: 220 10% 65%;
+    --sidebar-primary: 230 80% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 230 40% 18%;
+    --sidebar-accent-foreground: 230 80% 70%;
+    --sidebar-border: 224 20% 16%;
+    --sidebar-ring: 230 80% 60%;
+
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --info: 217 91% 60%;
+    --info-foreground: 0 0% 100%;
+
+    --attendance-present: 142 71% 50%;
+    --attendance-late: 38 92% 55%;
+    --attendance-absent: 0 72% 55%;
+    --attendance-leave: 217 91% 65%;
+    --attendance-weekend: 220 14% 30%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+}
+
+@layer components {
+  .stat-card {
+    @apply bg-card rounded-xl border p-6 shadow-sm transition-all duration-200 hover:shadow-md;
+  }
+
+  .attendance-present {
+    background-color: hsl(var(--attendance-present));
+    color: hsl(0 0% 100%);
+  }
+  .attendance-late {
+    background-color: hsl(var(--attendance-late));
+    color: hsl(0 0% 100%);
+  }
+  .attendance-absent {
+    background-color: hsl(var(--attendance-absent));
+    color: hsl(0 0% 100%);
+  }
+  .attendance-leave {
+    background-color: hsl(var(--attendance-leave));
+    color: hsl(0 0% 100%);
+  }
+  .attendance-weekend {
+    background-color: hsl(var(--attendance-weekend));
+    color: hsl(var(--foreground));
+  }
+}

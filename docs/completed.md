@@ -1,0 +1,236 @@
+# Project Implementation Audit (`completed.md`)
+
+> Audit generated from direct inspection of the codebase. Every status below is based solely on implemented code evidence. Features that depend on external runtime services (live Supabase project, Mailgun credentials, deployed Edge Functions) are marked as unverified where runtime execution could not be confirmed from static source inspection.
+
+---
+
+## 1. Project Overview
+
+- **Project Name:** PeopleDesk / TechZaa HR Dashboard (package name: `vite_react_shadcn_ts`)
+- **Type:** Full-stack HR & Employee Management Dashboard (SPA + Supabase BaaS)
+- **Tech Stack:**
+  - **Frontend:** React 18, TypeScript, Vite 5, React Router v6, Tailwind CSS, shadcn/ui (Radix UI), Lucide Icons
+  - **Data / State:** TanStack React Query v5, local React `useState` / `useEffect` / `useMemo`
+  - **Backend / Database:** Supabase (PostgreSQL, Auth, Row Level Security, Deno Edge Functions)
+  - **Client-side PDF Export:** `html2canvas` + `jsPDF`
+  - **Notifications:** `sonner` (and Radix Toaster mounted in `App.tsx`)
+  - **Testing Setup:** Vitest + Testing Library (`jsdom`)
+- **Note on Branding:** Multiple brand names appear across the codebase: `PeopleDesk` (`index.html`), `TechZaa` (`src/pages/OfferLettersPage.tsx`, `src/assets/techzaa-logo.webp`), and `Softvence` (`supabase/functions/generate-offer-letter/index.ts`, collapsed sidebar initial `S` in `src/components/AppSidebar.tsx`). `README.md` remains the default Lovable template.
+
+---
+
+## 2. Implemented Features
+
+| Feature Name                                                    | What Has Been Implemented                                                                                                                                                                                                             | Relevant File Paths                                                                                                                                                                         | Status                 |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| **RBAC Identity, Scoped RLS & Guard (`M1-01`–`M1-03`)**          | SQL migration adds `app_role` (`admin` \| `employee`) and `employee_status` enums, `public.profiles` linked 1:1 to `auth.users`, `handle_new_user()` trigger, `employees.user_id` + `status` + personal/code columns, backfill, RLS helper functions (`current_app_role`, `is_admin`, `current_employee_id`), `employee_directory` view, scoped RLS policies replacing all `USING (true)` policies, and `enforce_employee_update_guard()` trigger (SQL written; runtime DB apply unverified) | `supabase/migrations/20260307000001_identity_rbac_and_rls.sql` | 🟡 Partially Completed |
+| **Admin Authentication (Login / Logout / Session Persistence)** | Email/password sign-in via Supabase Auth, persistent session via `localStorage` with auto token refresh, `AuthProvider` context hydrating `profile` (`role`, `is_active`, `full_name`, `avatar_url`) and `employeeId`, disabled-account auto-sign-out, React Query cache clear on sign-out (`M1-07`) | `src/pages/LoginPage.tsx`, `src/contexts/AuthContext.tsx`, `src/hooks/useAuth.ts`, `src/App.tsx`, `src/integrations/supabase/client.ts` | ✅ Completed |
+| **Password Update**                                             | Authenticated user can change their password from Settings (`supabase.auth.updateUser`) with length (>=6) and confirmation checks                                                                                                     | `src/pages/SettingsPage.tsx`                                                                                                                                                                | ✅ Completed           |
+| **Forgot / Reset Password Flow (`M1-09`)**                      | "Forgot password?" mode in `LoginPage` calls `supabase.auth.resetPasswordForEmail`; dedicated `/reset-password` route handles `PASSWORD_RECOVERY` session and updates password with validation | `src/pages/LoginPage.tsx`, `src/pages/ResetPasswordPage.tsx`, `src/App.tsx` | ✅ Completed |
+| **Protected App Shell & Role-Based Routing (`M1-08`)**          | Unauthenticated users are gated to `LoginPage`. Admin routes (`/employees`, `/attendance`, `/offer-letters`, `/events`, Settings Mailgun card) are wrapped in `ProtectedRoute` (`403` `UnauthorizedPage`). `AppSidebar` renders role-aware menus and role badge | `src/App.tsx`, `src/components/ProtectedRoute.tsx`, `src/pages/UnauthorizedPage.tsx`, `src/components/DashboardLayout.tsx`, `src/components/AppSidebar.tsx`, `src/components/NavLink.tsx`, `src/pages/SettingsPage.tsx`, `src/pages/NotFound.tsx` | ✅ Completed |
+| **Light / Dark Theme Toggle (`M1-10`)**                         | Toggles `.dark` class on `document.documentElement` via sidebar footer and Settings page; persists to `localStorage` (`peopledesk-theme`) and respects `prefers-color-scheme` | `src/hooks/useTheme.ts`, `src/components/AppSidebar.tsx`, `src/pages/SettingsPage.tsx`, `src/index.css` | ✅ Completed |
+| **Global Error Boundary (`M1-10`)**                             | React class `ErrorBoundary` wraps the root app and renders a friendly fallback card with reload action on uncaught render errors | `src/components/ErrorBoundary.tsx`, `src/App.tsx` | ✅ Completed |
+| **Dashboard Overview**                                          | Displays 4 stat cards (Total Employees, Present Today including late, Absent Today, Upcoming Events), top 5 upcoming events list, and top 5 recent activity entries with loading skeletons                                            | `src/pages/DashboardPage.tsx`, `src/hooks/useEmployees.ts`, `src/hooks/useAttendance.ts`, `src/hooks/useEvents.ts`, `src/hooks/useActivityLog.ts`                                           | ✅ Completed           |
+| **Employee Management (CRUD + Search/Filter + Profile Modal)**  | List employees, search by name/email/role, filter by `employee_type`, create/edit modal dialog, delete confirmation dialog (`AlertDialog`), profile detail modal with social links                                                    | `src/pages/EmployeesPage.tsx`, `src/hooks/useEmployees.ts`                                                                                                                                  | 🟡 Partially Completed |
+| **Attendance Tracking Grid**                                    | Monthly calendar grid per employee, previous/next month navigation, weekend column highlighting, color-coded legend, click-to-cycle status (`present` → `late` → `absent` → `leave` → `weekend`) persisted via Supabase upsert        | `src/pages/AttendancePage.tsx`, `src/hooks/useAttendance.ts`                                                                                                                                | ✅ Completed           |
+| **Appointment & Confirmation Letter PDF Generator**             | Two-tab client-side preview (Appointment Letter with Annexure A terms; Confirmation Letter with customizable Basic/House Rent/Medical/Increment % salary breakdown table) exported to multi-page A4 PDF via `html2canvas` and `jsPDF` | `src/pages/OfferLettersPage.tsx`                                                                                                                                                            | ✅ Completed           |
+| **Events Creation, Preview & Listing**                          | Create event modal (title, description, date/time, send-to-all toggle or specific employee checkboxes), email preview modal, card grid showing Draft/Sent status                                                                      | `src/pages/EventsPage.tsx`, `src/hooks/useEvents.ts`                                                                                                                                        | 🟡 Partially Completed |
+| **Event Email Dispatch (Mailgun)**                              | Button invokes `send-event-email` Edge Function which fetches event + recipient emails, sends via Mailgun REST API, updates `email_sent = true`, and writes to `activity_log`                                                         | `src/pages/EventsPage.tsx`, `supabase/functions/send-event-email/index.ts`                                                                                                                  | 🟡 Partially Completed |
+| **Activity Log**                                                | Database table, read hook (`useActivityLog`), Dashboard widget, and logging when event emails are sent                                                                                                                                | `supabase/migrations/20260306152000_57bffc48-d1b2-416d-a4af-e37fc0596a15.sql`, `src/hooks/useActivityLog.ts`, `src/pages/DashboardPage.tsx`, `supabase/functions/send-event-email/index.ts` | 🟡 Partially Completed |
+| **Server-side Offer Letter Edge Function**                      | Deprecated & removed (`M1-06`); had zero frontend references, conflicting `Softvence`/`USD` branding, and a malformed PDF xref table. Client-side PDF export in `OfferLettersPage.tsx` remains active | *(removed `supabase/functions/generate-offer-letter/`)*                                                                                                                                      | ✅ Completed           |
+| **Admin Account Seeding Edge Function**                         | Deno Edge Function that deletes any existing matching admin account and recreates it with hardcoded credentials                                                                                                                       | `supabase/functions/seed-admin/index.ts`                                                                                                                                                    | 🟡 Partially Completed |
+
+---
+
+## 3. Frontend Implementation
+
+### Routes & Pages
+
+| Route                | Component          | File Path                        | Status                 |
+| -------------------- | ------------------ | -------------------------------- | ---------------------- |
+| Unauthenticated Gate | `LoginPage`        | `src/pages/LoginPage.tsx`        | ✅ Completed           |
+| `/`                  | `DashboardPage`    | `src/pages/DashboardPage.tsx`    | ✅ Completed           |
+| `/employees`         | `EmployeesPage`    | `src/pages/EmployeesPage.tsx`    | ✅ Completed           |
+| `/attendance`        | `AttendancePage`   | `src/pages/AttendancePage.tsx`   | ✅ Completed           |
+| `/offer-letters`     | `OfferLettersPage` | `src/pages/OfferLettersPage.tsx` | ✅ Completed           |
+| `/events`            | `EventsPage`       | `src/pages/EventsPage.tsx`       | ✅ Completed           |
+| `/settings`          | `SettingsPage`     | `src/pages/SettingsPage.tsx`     | 🟡 Partially Completed |
+| `*`                  | `NotFound`         | `src/pages/NotFound.tsx`         | ✅ Completed           |
+
+### Custom Layout & Navigation Components
+
+- `src/components/DashboardLayout.tsx`: Wraps pages with `SidebarProvider`, collapsible `AppSidebar`, sticky top header with `SidebarTrigger`, logo, and signed-in user email.
+- `src/components/AppSidebar.tsx`: Navigation menu (`Dashboard`, `Employees`, `Attendance`, `Offer Letters`, `Events / Emails`, `Settings`), theme toggle, and sign-out button.
+- `src/components/NavLink.tsx`: Wrapper around `react-router-dom` `NavLink` supporting `activeClassName` and `pendingClassName`.
+- `src/components/ui/`: Standard shadcn/ui Radix primitive components (49 files generated from scaffold; a subset is actively imported by pages).
+
+### State Management & Custom Hooks
+
+- **Server State:** TanStack React Query v5 (`QueryClient` instantiated in `src/App.tsx`). Mutations invalidate relevant query keys (`["employees"]`, `["attendance"]`, `["events"]`).
+- **Hooks:**
+  - `src/contexts/AuthContext.tsx` & `src/hooks/useAuth.ts`: `AuthProvider` context fetching `profiles` + linked `employees.id` once per session; exposes `{ user, session, profile, role, isAdmin, isEmployee, employeeId, loading, signOut }`, enforces disabled-account sign-out, and clears React Query cache on sign-out (`M1-07`).
+  - `src/hooks/useEmployees.ts`: `useEmployees`, `useCreateEmployee`, `useUpdateEmployee`, `useDeleteEmployee`.
+  - `src/hooks/useAttendance.ts`: `useAttendance(year, month)`, `useUpsertAttendance`.
+  - `src/hooks/useEvents.ts`: `useEvents`, `useCreateEvent` (no update or delete hooks).
+  - `src/hooks/useActivityLog.ts`: `useActivityLog(limit = 10)` (read-only hook).
+  - `src/hooks/useTheme.ts`: Local `useState` toggling `dark` class on `<html>` (not persisted across reloads).
+  - `src/hooks/use-mobile.tsx` & `src/hooks/use-toast.ts`: Scaffold utility hooks.
+
+### Form Validation & Error Handling
+
+- **Validation:** `react-hook-form`, `@hookform/resolvers`, and `zod` are installed in `package.json` but **not used** in any page. Forms rely on minimal manual checks:
+  - `LoginPage.tsx`: Checks `!email || !password` and shows a toast error.
+  - `SettingsPage.tsx`: Checks password length (`< 6`) and match with confirmation input.
+  - `EmployeesPage.tsx`: Silently returns if `!form.full_name || !form.email || !form.role` (no inline error messages or email/URL/salary format validation).
+  - `EventsPage.tsx`: Silently returns if `!title` and disables submit button.
+  - `OfferLettersPage.tsx`: Percentage inputs accept arbitrary strings without numeric/sum-to-100 validation.
+- **Error Handling:**
+  - Mutations surface errors via `sonner` toast notifications (`onError`).
+  - Query hooks throw errors, but pages (`DashboardPage`, `EmployeesPage`, `AttendancePage`, `EventsPage`) do not render dedicated error states when fetches fail.
+  - No global React Error Boundary is implemented.
+
+### Styling & Configuration
+
+- `src/index.css`: Defines Google Fonts (`Space Grotesk`, `Inter`), light/dark CSS variables, `.stat-card`, and `.attendance-*` status badge classes.
+- `tailwind.config.ts`: Configures class-based dark mode, theme colors, fonts, and `fade-in` / accordion animations.
+- `vite.config.ts`: Vite dev server on port `8080`, `@` alias to `./src`, `lovable-tagger` in development.
+- `vitest.config.ts`: Configured with `jsdom` environment and `./src/test/setup.ts`.
+
+---
+
+## 4. Backend Implementation
+
+The backend consists of Supabase Edge Functions (Deno runtime) configured in `supabase/config.toml` (project ID: `fthexbhqbrjwxdzjhvty`).
+
+| Function                | File Path                                           | Purpose                                                                                                                                                      | JWT Verification                | Status                                                                                                  |
+| ----------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `send-event-email`      | `supabase/functions/send-event-email/index.ts`      | Verifies caller JWT + active `admin` role, reads event & recipients, sends plain-text email via Mailgun using `bcc`, sets `email_sent = true`, logs to `activity_log` | Enabled (`verify_jwt = true`) | 🟡 Partially Completed (`M1-04` code done; runtime & Mailgun secrets unverified) |
+| `seed-admin`            | `supabase/functions/seed-admin/index.ts`            | Deletes existing user matching hardcoded email and recreates with hardcoded password via `auth.admin.createUser`                                             | Disabled (`verify_jwt = false`) | 🟡 Partially Completed (security risk if deployed publicly with hardcoded credentials and no JWT check) |
+
+---
+
+## 5. API Implementation
+
+There is no traditional Express/REST backend server. All API interactions occur through:
+
+1. **Supabase PostgREST Auto-generated API** (via `src/integrations/supabase/client.ts`):
+   - `employees`: `SELECT` (ordered by `full_name`), `INSERT`, `UPDATE` (by `id`), `DELETE` (by `id`)
+   - `attendance`: `SELECT` (filtered by `date` range for selected month), `UPSERT` (conflict on `employee_id,date`)
+   - `events`: `SELECT` (ordered by `created_at DESC`), `INSERT`
+   - `activity_log`: `SELECT` (ordered by `created_at DESC`, limited)
+2. **Supabase Auth API**:
+   - `supabase.auth.signInWithPassword` (`src/pages/LoginPage.tsx`)
+   - `supabase.auth.getSession` / `onAuthStateChange` / `signOut` (`src/hooks/useAuth.ts`)
+   - `supabase.auth.updateUser` (`src/pages/SettingsPage.tsx`)
+3. **Supabase Edge Function Invocation**:
+   - `supabase.functions.invoke("send-event-email", { body: { event_id } })` (`src/pages/EventsPage.tsx`)
+4. **External HTTP API (inside Edge Function)**:
+   - `POST https://api.mailgun.net/v3/${MAILGUN_DOMAIN}/messages` with HTTP Basic Auth (`supabase/functions/send-event-email/index.ts`)
+
+_Note: All live API endpoints and database connectivity are **unverified** at runtime during this static audit._
+
+---
+
+## 6. Database Implementation
+
+Defined in `supabase/migrations/20260306152000_57bffc48-d1b2-416d-a4af-e37fc0596a15.sql` (baseline) and `supabase/migrations/20260307000001_identity_rbac_and_rls.sql` (`M1-01`–`M1-03` — written, **not yet applied to a live DB**). TypeScript types in `src/integrations/supabase/types.ts` have been manually synced (`M1-11`; re-run `supabase gen types typescript` once migrations are applied).
+
+### Enums
+
+- `public.employee_type`: `'internship' | 'part-time' | 'full-time'`
+- `public.attendance_status`: `'present' | 'late' | 'absent' | 'leave' | 'weekend'`
+- `public.app_role` *(M1-01 migration)*: `'admin' | 'employee'`
+- `public.employee_status` *(M1-01 migration)*: `'active' | 'on_leave' | 'probation' | 'inactive' | 'terminated'`
+
+### Tables & Relationships
+
+| Table                 | Key Columns                                                                                                                                                                                                                              | Constraints & Relationships                                                                           | Indexes                                               | RLS Policies                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `public.profiles` *(M1-01, M1-02)* | `id` (PK UUID → `auth.users(id) ON DELETE CASCADE`), `email`, `role` (`app_role`, default `'employee'`), `full_name`, `avatar_url`, `is_active`, `created_at`, `updated_at` | `on_auth_user_created` trigger (`handle_new_user()`); `update_profiles_updated_at` trigger; backfill existing `auth.users` | `idx_profiles_role` | `SELECT` own; `admin` `SELECT`/`UPDATE` all |
+| `public.employees`    | `id` (PK UUID), `full_name`, `role`, `email` (UNIQUE), `github_link`, `linkedin_link`, `discord_username`, `facebook_profile`, `profile_image_url`, `join_date`, `employee_type`, `salary` (`NUMERIC(12,2)`), `created_at`, `updated_at` — *plus M1-01:* `user_id` (UNIQUE FK → `auth.users(id)`), `status` (`employee_status`), `phone`, `address`, `emergency_contact`, `date_of_birth`, `employee_code` (UNIQUE) | `updated_at` trigger (`update_employees_updated_at`)                                                  | Primary key, `email` unique, `idx_employees_user_id`, `idx_employees_status` | *(M1-02)* `admin` full; `employee` `SELECT` own (`user_id = auth.uid()`) |
+| `public.attendance`   | `id` (PK UUID), `employee_id` (FK), `date`, `status`, `created_at`, `updated_at`                                                                                                                                                         | FK `employee_id → employees(id) ON DELETE CASCADE`; `UNIQUE(employee_id, date)`; `updated_at` trigger | `idx_attendance_employee_date`, `idx_attendance_date` | *(M1-02)* `admin` full; `employee` `SELECT` own (`employee_id = current_employee_id()`) |
+| `public.events`       | `id` (PK UUID), `title`, `description`, `event_date` (`TIMESTAMPTZ`), `recipients` (`UUID[]`), `send_to_all` (`BOOLEAN`), `email_sent` (`BOOLEAN`), `created_at`, `updated_at`                                                           | `updated_at` trigger (no FK constraint on `recipients[]` elements)                                    | `idx_events_date`                                     | *(M1-02)* `admin` full; `employee` `SELECT` targeted (`send_to_all` or in `recipients`) |
+| `public.activity_log` | `id` (PK UUID), `action`, `details`, `created_at`                                                                                                                                                                                        | Standalone audit table                                                                                | `idx_activity_log_created` (`created_at DESC`)        | *(M1-02)* `admin` `SELECT`/`INSERT` only |
+
+### Views & Helper Functions *(M1-02)*
+
+- `public.employee_directory`: Non-private view exposing `id`, `full_name`, `role`, `email`, `profile_image_url`, `github_link`, `linkedin_link`, `discord_username`, `employee_type`, `status` (revoked from `PUBLIC`/`anon`, `SELECT` granted to `authenticated`).
+- `public.current_app_role()`, `public.is_admin()`, `public.current_employee_id()`: `STABLE SECURITY DEFINER SET search_path = public` helper functions used by RLS policies.
+- `public.enforce_employee_update_guard()` *(M1-03)*: `BEFORE UPDATE` trigger (`trg_employees_update_guard`) on `public.employees` preventing non-admins from changing `salary`, `role`, `employee_type`, `status`, `join_date`, `user_id`, or `employee_code`.
+
+### Database Trigger Function
+
+- `public.update_updated_at_column()`: Automatically sets `NEW.updated_at = now()` on updates for `employees`, `attendance`, and `events`.
+
+---
+
+## 7. Authentication & Authorization
+
+| Aspect                                    | Implementation Details                                                                                                          | Status             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| **Authentication**                        | Supabase Auth email/password sign-in, session persistence in `localStorage`, automatic token refresh, sign-out, password update | ✅ Completed       |
+| **Frontend Route Guard**                  | `AppRoutes` in `src/App.tsx` checks `useAuth()` and renders `LoginPage` whenever `user` is `null`                               | ✅ Completed       |
+| **Database Row Level Security (RLS)**     | Enabled on all 4 tables, restricted to `TO authenticated`                                                                       | ✅ Completed       |
+| **Role-Based Access Control (RBAC)**      | `app_role` enum & `profiles` schema (`M1-01`), RLS policies (`M1-02`), update guard (`M1-03`), `useAuth`/`AuthProvider` role hydration (`M1-07`), and frontend route guards/role-aware sidebar (`M1-08`) implemented; DB apply & runtime verification pending (`M1-11`) | 🟡 Partially Completed |
+| **Edge Function Auth (JWT Verification)** | `send-event-email` now enforces `verify_jwt = true` and active `admin` check (`M1-04`); `generate-offer-letter` removed (`M1-06`); `seed-admin` (`M1-05`) still has `verify_jwt = false` | 🟡 Partially Completed |
+| **User Registration / Password Reset**    | Forgot/reset password flow implemented (`M1-09`); public sign-up/invite UI still pending (`M1-05` / `M2-04`) | 🟡 Partially Completed |
+
+---
+
+## 8. Integrations
+
+| Integration                                   | Usage & Files                                                                                          | Configuration Requirements                                                          | Status                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **Supabase JS (`@supabase/supabase-js`)**     | Auth, PostgreSQL CRUD, Edge Function invocation (`src/integrations/supabase/client.ts`)                | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (documented in `.env.example`) | 🟡 Partially Completed (live connection unverified)    |
+| **Mailgun Email API**                         | Used inside `supabase/functions/send-event-email/index.ts` to send event emails                        | `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` Edge Function secrets                           | 🟡 Partially Completed (secrets & delivery unverified) |
+| **Client-side PDF (`html2canvas` + `jsPDF`)** | Renders HTML letter preview to canvas and exports multi-page A4 PDF (`src/pages/OfferLettersPage.tsx`) | None (runs in browser)                                                              | ✅ Completed                                           |
+| **Google Fonts**                              | Loads `Space Grotesk` and `Inter` in `src/index.css`                                                   | Internet access at runtime                                                          | ✅ Completed                                           |
+
+---
+
+## 9. Partially Completed Features
+
+1. **Theme Toggle (`M1-10`):** Now completed — persists to `localStorage` (`peopledesk-theme`) and defaults to OS `prefers-color-scheme`.
+2. **Employee Management (`src/pages/EmployeesPage.tsx`):** Full CRUD works, but lacks form validation (`zod`/`react-hook-form`), inline error messages, profile image file upload (only accepts a raw URL string), pagination, and `activity_log` entries. Profile modal also omits Facebook link display even though the form captures `facebook_profile`.
+3. **Events & Emails (`src/pages/EventsPage.tsx`):** Create, list, preview, and send-email actions exist, but there is no edit or delete UI/hooks for events, no validation error feedback when fields are empty, and no guard against accidentally creating an event with `send_to_all = false` and zero recipients.
+4. **Event Email Sending (`supabase/functions/send-event-email/index.ts`):** Implemented and wired to Mailgun, but sends plain text only (no HTML template), passes all recipients in the `To` header (exposing addresses to each other), requires `verify_jwt = false` to be hardened, and depends on unverified Mailgun secrets.
+5. **Activity Log (`src/hooks/useActivityLog.ts`):** Only records email-sent events from `send-event-email`. Employee create/update/delete, attendance changes, event creation, and offer letter generation are not logged.
+6. **Settings Page (`src/pages/SettingsPage.tsx`):** Theme toggle and password change work; the "Email Configuration" card only renders static instructions for Mailgun secrets with no status check or config form.
+7. **Server-side Offer Letter Function (`M1-06`):** Removed (`supabase/functions/generate-offer-letter/` deleted and entry removed from `supabase/config.toml`). Client-side PDF generation in `src/pages/OfferLettersPage.tsx` is unaffected.
+8. **Admin Seeding Function (`supabase/functions/seed-admin/index.ts`):** Contains hardcoded credentials, lacks authentication (`verify_jwt = false`), and destructively deletes/recreates an existing user on every call.
+9. **Currency & Branding Consistency:** Salary renders as `$` in `EmployeesPage.tsx`, `BDT` in `OfferLettersPage.tsx`, and `USD` in `generate-offer-letter/index.ts`. App name alternates between `PeopleDesk`, `TechZaa`, and `Softvence`.
+10. **Settings & Test Suite:** `src/test/example.test.ts` contains only a placeholder assertion (`expect(true).toBe(true)`).
+
+---
+
+## 10. Not Implemented Features
+
+- **Role-Based Access Control (RBAC)** (admin vs. HR vs. employee roles/permissions)
+- **User Sign-up, Invite Flow, and Forgot/Reset Password**
+- **Event Edit & Delete UI/Hooks**
+- **Attendance Export (CSV/PDF), Bulk Marking, & Summary Reports/Charts** (note: `recharts` is installed but unused)
+- **Employee Profile Image Upload** (Supabase Storage bucket/upload logic not present)
+- **Pagination / Sorting** on Employees table and Events list
+- **Form Validation Schema Integration** (`zod` and `react-hook-form` are installed but unused)
+- **Global Error Boundary & Query Error States**
+- **Edge Function JWT Verification** (currently `verify_jwt = false` on all 3 functions)
+- **Offer Letter History / Database Persistence** (letters are generated ephemerally in the browser)
+- **Unit / Integration / E2E Tests** beyond the placeholder test file
+
+---
+
+## 11. Overall Implementation Summary
+
+| Category                      | Status Overview                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Core Frontend Pages (6/6)** | All 6 main pages plus Login and 404 exist and are wired to Supabase / React Query                            |
+| **Database Schema**           | 4 tables, 2 enums, foreign key cascade, indexes, `updated_at` triggers, and RLS enabled                      |
+| **Authentication**            | Functional email/password login, session persistence, sign-out, and password update                          |
+| **Authorization / Security**  | Needs hardening (no RBAC, `verify_jwt = false` on all Edge Functions, hardcoded credentials in `seed-admin`) |
+| **PDF Generation**            | Working client-side via `html2canvas` + `jsPDF`; legacy Edge Function is unused and malformed                |
+| **Email Integration**         | Wired to Mailgun via Edge Function; runtime delivery and secrets are **unverified**                          |
+| **Automated Tests**           | Scaffolded with Vitest, but only 1 placeholder test exists                                                   |
+
+### Audit Verdict
+
+The project is a **functional MVP HR dashboard** covering authentication, employee CRUD, monthly attendance tracking, client-side offer/confirmation letter PDF export, basic event announcements with Mailgun email dispatch, and a dashboard overview. Before production use, the highest-priority gaps to address are: securing Edge Functions (`verify_jwt` and removing hardcoded credentials from `seed-admin`), adding RBAC/proper RLS scoping if multiple user types will exist, unifying branding/currency, completing activity logging and event edit/delete, adding proper form validation and query error states, and writing real tests.
