@@ -13,6 +13,7 @@ import { EmployeeDocumentsDialog } from "@/components/employees/EmployeeDocument
 import { employeeFormSchema } from "@/lib/validation/employee";
 import type { EmployeeFormValues } from "@/lib/validation/employee";
 import { formatCurrency, formatDate, getInitials } from "@/lib/format";
+import { downloadCsv } from "@/lib/csv";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,6 +71,7 @@ import {
   Linkedin,
   Facebook,
   AlertCircle,
+  Download,
   FileText,
   UserPlus,
   Loader2,
@@ -301,7 +303,30 @@ export default function EmployeesPage() {
           <h1 className="font-display text-3xl font-bold">Employees</h1>
           <p className="text-muted-foreground mt-1">Manage your team members</p>
         </div>
-        <Dialog
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            disabled={filtered.length === 0}
+            onClick={() => {
+              downloadCsv(
+                "employees.csv",
+                ["Name", "Code", "Role", "Department", "Email", "Type", "Status", "Join Date"],
+                filtered.map((emp) => [
+                  emp.full_name,
+                  emp.employee_code ?? "",
+                  emp.role,
+                  emp.department_id ? departmentById.get(emp.department_id) ?? "" : "",
+                  emp.email,
+                  emp.employee_type,
+                  emp.status,
+                  emp.join_date,
+                ]),
+              );
+            }}
+          >
+            <Download className="mr-2 h-4 w-4" /> Export CSV
+          </Button>
+          <Dialog
           open={formOpen}
           onOpenChange={(open) => {
             if (!open) {
@@ -698,6 +723,7 @@ export default function EmployeesPage() {
             </Form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       {/* Error State */}

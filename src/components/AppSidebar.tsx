@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   Users,
+  BarChart3,
   Building2,
   CalendarCheck,
   CalendarDays,
@@ -49,6 +50,7 @@ const adminMenuItems = [
   { title: "Leave Requests", url: "/leave", icon: CalendarOff },
   { title: "Holidays & Shifts", url: "/holidays", icon: CalendarDays },
   { title: "Payroll", url: "/payroll", icon: Wallet },
+  { title: "Reports", url: "/reports", icon: BarChart3 },
   { title: "Offer Letters", url: "/offer-letters", icon: FileText },
   { title: "Events / Emails", url: "/events", icon: Mail },
   { title: "Settings", url: "/settings", icon: Settings },

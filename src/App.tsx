@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -14,16 +15,12 @@ import MyProfilePage from "./pages/employee/MyProfilePage";
 import MyAttendancePage from "./pages/employee/MyAttendancePage";
 import DirectoryPage from "./pages/DirectoryPage";
 import ProjectsPage from "./pages/ProjectsPage";
-import ProjectDetailPage from "./pages/ProjectDetailPage";
-import TasksPage from "./pages/TasksPage";
 import MyTasksPage from "./pages/MyTasksPage";
 import EmployeesPage from "./pages/EmployeesPage";
 import DepartmentsPage from "./pages/DepartmentsPage";
 import LeaveRequestsPage from "./pages/LeaveRequestsPage";
 import AttendancePage from "./pages/AttendancePage";
 import HolidaysSchedulesPage from "./pages/HolidaysSchedulesPage";
-import PayrollPage from "./pages/PayrollPage";
-import OfferLettersPage from "./pages/OfferLettersPage";
 import EventsPage from "./pages/EventsPage";
 import SettingsPage from "./pages/SettingsPage";
 import LoginPage from "./pages/LoginPage";
@@ -31,7 +28,30 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import NotFound from "./pages/NotFound";
 import { Loader2 } from "lucide-react";
 
-const queryClient = new QueryClient();
+// Lazy-load heavy routes (recharts, jspdf, html2canvas, full project/task views)
+const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));
+const TasksPage = lazy(() => import("./pages/TasksPage"));
+const PayrollPage = lazy(() => import("./pages/PayrollPage"));
+const ReportsPage = lazy(() => import("./pages/ReportsPage"));
+const OfferLettersPage = lazy(() => import("./pages/OfferLettersPage"));
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center">
+      <Loader2 className="h-7 w-7 animate-spin text-primary" />
+    </div>
+  );
+}
 
 function AppRoutes() {
   const { user, isAdmin, loading } = useAuth();
@@ -55,6 +75,7 @@ function AppRoutes() {
 
   return (
     <DashboardLayout>
+      <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route
           path="/"
@@ -157,6 +178,14 @@ function AppRoutes() {
           }
         />
         <Route
+          path="/reports"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/attendance"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
@@ -183,6 +212,7 @@ function AppRoutes() {
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </DashboardLayout>
   );
 }

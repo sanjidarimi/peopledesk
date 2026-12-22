@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useAttendance, useUpsertAttendance } from "@/hooks/useAttendance";
 import type { AttendanceStatus } from "@/hooks/useAttendance";
+import { downloadCsv } from "@/lib/csv";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,14 +34,6 @@ const summaryStickyRight: Record<AttendanceStatus, string> = {
   leave: "right-[36px]",
   weekend: "right-0",
 };
-
-function escapeCsvValue(value: string | number): string {
-  const str = String(value);
-  if (/[",\r\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
 
 type StatusCounts = Record<AttendanceStatus, number>;
 
@@ -150,21 +143,7 @@ export default function AttendancePage() {
       ];
     });
 
-    const csvContent = [headers, ...rows]
-      .map((row) => row.map(escapeCsvValue).join(","))
-      .join("\r\n");
-
-    const blob = new Blob([`\uFEFF${csvContent}`], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `attendance-${monthKey}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadCsv(`attendance-${monthKey}.csv`, headers, rows);
   };
 
   const prevMonth = () => setCurrentDate(new Date(year, month - 1, 1));

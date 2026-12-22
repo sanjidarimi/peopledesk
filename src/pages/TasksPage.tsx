@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  Download,
   Eye,
   LayoutGrid,
   List,
@@ -13,7 +14,8 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { useProjects } from "@/hooks/useProjects";
 import { useTasks } from "@/hooks/useTasks";
 import type { TaskWithDetails } from "@/hooks/useTasks";
-import { isTaskOverdue } from "@/lib/tasks";
+import { downloadCsv } from "@/lib/csv";
+import { isTaskOverdue, PRIORITY_LABELS, TASK_STATUS_LABELS } from "@/lib/tasks";
 import { KanbanBoard } from "@/components/tasks/KanbanBoard";
 import { TaskTableView } from "@/components/tasks/TaskTableView";
 import { TaskFormDialog } from "@/components/tasks/TaskFormDialog";
@@ -109,10 +111,34 @@ function TasksPageContent() {
             Monitor project tasks and standalone operational work across the team
           </p>
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          New Task
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            disabled={scopedTasks.length === 0}
+            onClick={() => {
+              downloadCsv(
+                "tasks.csv",
+                ["Title", "Project", "Status", "Priority", "Progress", "Due Date", "Assignees"],
+                scopedTasks.map((t) => [
+                  t.title,
+                  t.project?.name ?? "Standalone",
+                  TASK_STATUS_LABELS[t.status],
+                  PRIORITY_LABELS[t.priority],
+                  `${t.progress}%`,
+                  t.due_date ?? "",
+                  t.assignees.map((a) => a.full_name ?? "Employee").join("; "),
+                ]),
+              );
+            }}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Export CSV
+          </Button>
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            New Task
+          </Button>
+        </div>
       </div>
 
       {/* KPI Summary Strip */}
