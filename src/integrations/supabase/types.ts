@@ -70,11 +70,83 @@ export type Database = {
           },
         ]
       }
+      departments: {
+        Row: {
+          created_at: string
+          description: string | null
+          head_employee_id: string | null
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          head_employee_id?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          head_employee_id?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "departments_head_employee_id_fkey"
+            columns: ["head_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      designations: {
+        Row: {
+          created_at: string
+          department_id: string | null
+          description: string | null
+          id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          department_id?: string | null
+          description?: string | null
+          id?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          department_id?: string | null
+          description?: string | null
+          id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "designations_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employees: {
         Row: {
           address: string | null
           created_at: string
           date_of_birth: string | null
+          department_id: string | null
+          designation_id: string | null
           discord_username: string | null
           email: string
           emergency_contact: string | null
@@ -98,6 +170,8 @@ export type Database = {
           address?: string | null
           created_at?: string
           date_of_birth?: string | null
+          department_id?: string | null
+          designation_id?: string | null
           discord_username?: string | null
           email: string
           emergency_contact?: string | null
@@ -121,6 +195,8 @@ export type Database = {
           address?: string | null
           created_at?: string
           date_of_birth?: string | null
+          department_id?: string | null
+          designation_id?: string | null
           discord_username?: string | null
           email?: string
           emergency_contact?: string | null
@@ -140,7 +216,78 @@ export type Database = {
           updated_at?: string
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "employees_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employees_designation_id_fkey"
+            columns: ["designation_id"]
+            isOneToOne: false
+            referencedRelation: "designations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leave_requests: {
+        Row: {
+          created_at: string
+          employee_id: string
+          end_date: string
+          id: string
+          leave_type: Database["public"]["Enums"]["leave_type"]
+          reason: string | null
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          start_date: string
+          status: Database["public"]["Enums"]["leave_status"]
+          total_days: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          employee_id: string
+          end_date: string
+          id?: string
+          leave_type: Database["public"]["Enums"]["leave_type"]
+          reason?: string | null
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          start_date: string
+          status?: Database["public"]["Enums"]["leave_status"]
+          total_days: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          end_date?: string
+          id?: string
+          leave_type?: Database["public"]["Enums"]["leave_type"]
+          reason?: string | null
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          start_date?: string
+          status?: Database["public"]["Enums"]["leave_status"]
+          total_days?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leave_requests_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       project_members: {
         Row: {
@@ -177,6 +324,104 @@ export type Database = {
           },
           {
             foreignKeyName: "project_members_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_assignees: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          employee_id: string
+          id: string
+          task_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          employee_id: string
+          id?: string
+          task_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          employee_id?: string
+          id?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_assignees_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_assignees_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          position: number
+          priority: Database["public"]["Enums"]["priority_level"]
+          progress: number
+          project_id: string | null
+          start_date: string | null
+          status: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          position?: number
+          priority?: Database["public"]["Enums"]["priority_level"]
+          progress?: number
+          project_id?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          position?: number
+          priority?: Database["public"]["Enums"]["priority_level"]
+          progress?: number
+          project_id?: string | null
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["task_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -318,11 +563,17 @@ export type Database = {
           profile_image_url: string | null
           role: string | null
           status: Database["public"]["Enums"]["employee_status"] | null
+          department_id: string | null
+          designation_id: string | null
         }
         Relationships: []
       }
     }
     Functions: {
+      can_view_task: {
+        Args: { p_task_id: string }
+        Returns: boolean
+      }
       current_app_role: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"] | null
@@ -342,6 +593,18 @@ export type Database = {
       is_project_member: {
         Args: { p_project_id: string }
         Returns: boolean
+      }
+      is_task_assignee: {
+        Args: { p_task_id: string }
+        Returns: boolean
+      }
+      move_task_kanban: {
+        Args: {
+          p_position: number
+          p_status: Database["public"]["Enums"]["task_status"]
+          p_task_id: string
+        }
+        Returns: Database["public"]["Tables"]["tasks"]["Row"]
       }
       update_my_profile: {
         Args: {
@@ -368,6 +631,8 @@ export type Database = {
         | "inactive"
         | "terminated"
       employee_type: "internship" | "part-time" | "full-time"
+      leave_status: "pending" | "approved" | "rejected" | "cancelled"
+      leave_type: "annual" | "sick" | "casual" | "unpaid" | "other"
       priority_level: "low" | "medium" | "high" | "urgent"
       project_member_role: "manager" | "member"
       project_status:
@@ -376,6 +641,7 @@ export type Database = {
         | "on_hold"
         | "completed"
         | "cancelled"
+      task_status: "todo" | "in_progress" | "in_review" | "completed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -513,6 +779,8 @@ export const Constants = {
         "terminated",
       ],
       employee_type: ["internship", "part-time", "full-time"],
+      leave_status: ["pending", "approved", "rejected", "cancelled"],
+      leave_type: ["annual", "sick", "casual", "unpaid", "other"],
       priority_level: ["low", "medium", "high", "urgent"],
       project_member_role: ["manager", "member"],
       project_status: [
@@ -522,6 +790,7 @@ export const Constants = {
         "completed",
         "cancelled",
       ],
+      task_status: ["todo", "in_progress", "in_review", "completed"],
     },
   },
 } as const

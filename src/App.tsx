@@ -15,7 +15,11 @@ import MyAttendancePage from "./pages/employee/MyAttendancePage";
 import DirectoryPage from "./pages/DirectoryPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import ProjectDetailPage from "./pages/ProjectDetailPage";
+import TasksPage from "./pages/TasksPage";
+import MyTasksPage from "./pages/MyTasksPage";
 import EmployeesPage from "./pages/EmployeesPage";
+import DepartmentsPage from "./pages/DepartmentsPage";
+import LeaveRequestsPage from "./pages/LeaveRequestsPage";
 import AttendancePage from "./pages/AttendancePage";
 import OfferLettersPage from "./pages/OfferLettersPage";
 import EventsPage from "./pages/EventsPage";
@@ -95,10 +99,42 @@ function AppRoutes() {
           }
         />
         <Route
+          path="/tasks"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <TasksPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-tasks"
+          element={
+            <ProtectedRoute>
+              <MyTasksPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/employees"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <EmployeesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/departments"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <DepartmentsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/leave"
+          element={
+            <ProtectedRoute>
+              <LeaveRequestsPage />
             </ProtectedRoute>
           }
         />

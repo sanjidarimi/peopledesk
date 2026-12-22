@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AlertCircle, Github, Linkedin, Mail, Search, Users } from "lucide-react";
 import { useEmployeeDirectory } from "@/hooks/useEmployees";
+import { useDepartments } from "@/hooks/useDepartments";
 import { getInitials } from "@/lib/format";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -27,9 +28,17 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default function DirectoryPage() {
   const { data: members, isLoading, isError, error } = useEmployeeDirectory();
+  const { data: departments = [] } = useDepartments();
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [departmentFilter, setDepartmentFilter] = useState<string>("all");
+
+  const departmentById = useMemo(() => {
+    const map = new Map<string, string>();
+    departments.forEach((dept) => map.set(dept.id, dept.name));
+    return map;
+  }, [departments]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -41,9 +50,11 @@ export default function DirectoryPage() {
         (member.email?.toLowerCase().includes(query) ?? false);
       const matchType = typeFilter === "all" || member.employee_type === typeFilter;
       const matchStatus = statusFilter === "all" || member.status === statusFilter;
-      return matchSearch && matchType && matchStatus;
+      const matchDepartment =
+        departmentFilter === "all" || member.department_id === departmentFilter;
+      return matchSearch && matchType && matchStatus && matchDepartment;
     });
-  }, [members, search, typeFilter, statusFilter]);
+  }, [members, search, typeFilter, statusFilter, departmentFilter]);
 
   return (
     <div className="space-y-6">
@@ -87,6 +98,19 @@ export default function DirectoryPage() {
             <SelectItem value="on_leave">On Leave</SelectItem>
             <SelectItem value="inactive">Inactive</SelectItem>
             <SelectItem value="terminated">Terminated</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+          <SelectTrigger className="w-[170px]">
+            <SelectValue placeholder="All Departments" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Departments</SelectItem>
+            {departments.map((dept) => (
+              <SelectItem key={dept.id} value={dept.id}>
+                {dept.name}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -142,6 +166,11 @@ export default function DirectoryPage() {
                       {member.status && (
                         <Badge variant="secondary" className="text-[10px]">
                           {STATUS_LABELS[member.status] ?? member.status}
+                        </Badge>
+                      )}
+                      {member.department_id && departmentById.get(member.department_id) && (
+                        <Badge variant="outline" className="text-[10px]">
+                          {departmentById.get(member.department_id)}
                         </Badge>
                       )}
                     </div>

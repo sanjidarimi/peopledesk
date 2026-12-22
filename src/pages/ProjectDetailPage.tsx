@@ -7,10 +7,12 @@ import {
   ArchiveRestore,
   ArrowLeft,
   Calendar,
-  CheckSquare,
   FolderKanban,
+  LayoutGrid,
+  List,
   Milestone,
   Pencil,
+  Plus,
   Trash2,
   UserCog,
   Users,
@@ -22,8 +24,14 @@ import {
   useProject,
 } from "@/hooks/useProjects";
 import { useProjectMembers } from "@/hooks/useProjectMembers";
+import { useTasks } from "@/hooks/useTasks";
+import type { TaskWithDetails } from "@/hooks/useTasks";
 import { ProjectFormDialog } from "@/components/projects/ProjectFormDialog";
 import { ManageMembersDialog } from "@/components/projects/ManageMembersDialog";
+import { KanbanBoard } from "@/components/tasks/KanbanBoard";
+import { TaskTableView } from "@/components/tasks/TaskTableView";
+import { TaskFormDialog } from "@/components/tasks/TaskFormDialog";
+import { TaskDetailDrawer } from "@/components/tasks/TaskDetailDrawer";
 import { formatDate, getInitials } from "@/lib/format";
 import {
   isProjectOverdue,
@@ -73,11 +81,26 @@ export default function ProjectDetailPage() {
 
   const { data: project, isLoading, isError, error } = useProject(id);
   const { data: members, isLoading: membersLoading } = useProjectMembers(id);
+  const {
+    data: projectTasks = [],
+    isLoading: tasksLoading,
+    isError: tasksIsError,
+    error: tasksError,
+  } = useTasks(id ? { projectId: id } : undefined);
   const archiveProject = useArchiveProject();
   const deleteProject = useDeleteProject();
 
   const [editOpen, setEditOpen] = useState(false);
   const [membersOpen, setMembersOpen] = useState(false);
+  const [taskViewMode, setTaskViewMode] = useState<"kanban" | "list">("kanban");
+  const [taskFormOpen, setTaskFormOpen] = useState(false);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [taskDrawerOpen, setTaskDrawerOpen] = useState(false);
+
+  const completedTaskCount = useMemo(
+    () => projectTasks.filter((t) => t.status === "completed").length,
+    [projectTasks],
+  );
 
   const currentUserMemberRole = useMemo(() => {
     if (!employeeId || !members) return null;
@@ -90,6 +113,18 @@ export default function ProjectDetailPage() {
   );
 
   const canManageProject = isAdmin || currentUserMemberRole === "manager";
+  const managedProjectIds = useMemo(() => {
+    const set = new Set<string>();
+    if (canManageProject && project?.id) {
+      set.add(project.id);
+    }
+    return set;
+  }, [canManageProject, project?.id]);
+
+  const handleTaskClick = (task: TaskWithDetails) => {
+    setSelectedTaskId(task.id);
+    setTaskDrawerOpen(true);
+  };
 
   if (isLoading) {
     return (
@@ -288,7 +323,9 @@ export default function ProjectDetailPage() {
           <TabsTrigger value="members">
             Members ({members?.length ?? 0})
           </TabsTrigger>
-          <TabsTrigger value="tasks">Tasks</TabsTrigger>
+          <TabsTrigger value="tasks">
+            Tasks ({projectTasks.length})
+          </TabsTrigger>
           <TabsTrigger value="milestones">Milestones</TabsTrigger>
         </TabsList>
 
@@ -456,18 +493,66 @@ export default function ProjectDetailPage() {
           </div>
         </TabsContent>
 
-        {/* Placeholder Tabs for Upcoming Milestones */}
-        <TabsContent value="tasks">
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-display text-lg flex items-center gap-2">
-                <CheckSquare className="h-5 w-5 text-muted-foreground" /> Project Tasks
-              </CardTitle>
-              <CardDescription>
-                Kanban board and task list views will appear here in Milestone 06.
-              </CardDescription>
-            </CardHeader>
-          </Card>
+        {/* Tasks Tab */}
+        <TabsContent value="tasks" className="space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-0.5">
+              <h2 className="font-display text-lg font-semibold">Project Tasks</h2>
+              <p className="text-xs text-muted-foreground">
+                {completedTaskCount} of {projectTasks.length} completed
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-lg border bg-card p-0.5">
+                <Button
+                  variant={taskViewMode === "kanban" ? "secondary" : "ghost"}
+                  size="sm"
+                  className="h-8 gap-1.5"
+                  onClick={() => setTaskViewMode("kanban")}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  Kanban
+                </Button>
+                <Button
+                  variant={taskViewMode === "list" ? "secondary" : "ghost"}
+                  size="sm"
+                  className="h-8 gap-1.5"
+                  onClick={() => setTaskViewMode("list")}
+                >
+                  <List className="h-3.5 w-3.5" />
+                  List
+                </Button>
+              </div>
+
+              {canManageProject && (
+                <Button size="sm" onClick={() => setTaskFormOpen(true)}>
+                  <Plus className="mr-1.5 h-3.5 w-3.5" />
+                  Add Task
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {taskViewMode === "kanban" ? (
+            <KanbanBoard
+              tasks={projectTasks}
+              isLoading={tasksLoading}
+              canCreate={canManageProject}
+              managedProjectIds={managedProjectIds}
+              onTaskClick={handleTaskClick}
+              onAddTask={() => setTaskFormOpen(true)}
+            />
+          ) : (
+            <TaskTableView
+              tasks={projectTasks}
+              isLoading={tasksLoading}
+              isError={tasksIsError}
+              error={tasksError instanceof Error ? tasksError : null}
+              managedProjectIds={managedProjectIds}
+              onTaskClick={handleTaskClick}
+            />
+          )}
         </TabsContent>
 
         <TabsContent value="milestones">
@@ -496,8 +581,20 @@ export default function ProjectDetailPage() {
             onOpenChange={setMembersOpen}
             projectId={project.id}
           />
+          <TaskFormDialog
+            open={taskFormOpen}
+            onOpenChange={setTaskFormOpen}
+            defaultProjectId={project.id}
+            lockProject
+          />
         </>
       )}
+
+      <TaskDetailDrawer
+        taskId={selectedTaskId}
+        open={taskDrawerOpen}
+        onOpenChange={setTaskDrawerOpen}
+      />
     </div>
   );
 }

@@ -1,9 +1,20 @@
-import { Users, CalendarCheck, UserX, CalendarDays, Activity, FolderKanban } from "lucide-react";
+import {
+  Users,
+  CalendarCheck,
+  UserX,
+  CalendarDays,
+  Activity,
+  FolderKanban,
+  ListTodo,
+  AlertTriangle,
+} from "lucide-react";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useAttendance } from "@/hooks/useAttendance";
 import { useEvents } from "@/hooks/useEvents";
 import { useActivityLog } from "@/hooks/useActivityLog";
 import { useProjects } from "@/hooks/useProjects";
+import { useTasks } from "@/hooks/useTasks";
+import { isTaskOverdue } from "@/lib/tasks";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 
@@ -14,8 +25,11 @@ export default function DashboardPage() {
   const { data: events } = useEvents();
   const { data: activities } = useActivityLog(5);
   const { data: projects, isLoading: projectsLoading } = useProjects();
+  const { data: tasks, isLoading: tasksLoading } = useTasks();
 
   const activeProjectsCount = projects?.filter((p) => p.status === "active").length ?? 0;
+  const openTasksCount = tasks?.filter((t) => t.status !== "completed").length ?? 0;
+  const overdueTasksCount = tasks?.filter((t) => isTaskOverdue(t)).length ?? 0;
 
   const todayStr = format(today, "yyyy-MM-dd");
   const todayAttendance = attendance?.filter((a) => a.date === todayStr) || [];
@@ -29,6 +43,8 @@ export default function DashboardPage() {
     { label: "Present Today", value: presentCount, icon: CalendarCheck, color: "text-success" },
     { label: "Absent Today", value: absentCount, icon: UserX, color: "text-destructive" },
     { label: "Active Projects", value: activeProjectsCount, icon: FolderKanban, color: "text-info" },
+    { label: "Open Tasks", value: openTasksCount, icon: ListTodo, color: "text-primary" },
+    { label: "Overdue Tasks", value: overdueTasksCount, icon: AlertTriangle, color: "text-destructive" },
     { label: "Upcoming Events", value: upcomingEvents.length, icon: CalendarDays, color: "text-warning" },
   ];
 
@@ -39,10 +55,10 @@ export default function DashboardPage() {
         <p className="text-muted-foreground mt-1">Welcome back! Here's your overview.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
         {stats.map((stat) => (
           <div key={stat.label} className="stat-card">
-            {empLoading || attLoading || projectsLoading ? (
+            {empLoading || attLoading || projectsLoading || tasksLoading ? (
               <Skeleton className="h-16 w-full" />
             ) : (
               <div className="flex items-center gap-4">

@@ -1,14 +1,10 @@
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  useEmployees,
-  useCreateEmployee,
-  useUpdateEmployee,
-  useDeleteEmployee,
-  useInviteEmployee,
-} from "@/hooks/useEmployees";
+import { useEmployees, useCreateEmployee, useUpdateEmployee, useDeleteEmployee, useInviteEmployee } from "@/hooks/useEmployees";
 import type { Employee } from "@/hooks/useEmployees";
+import { useDepartments } from "@/hooks/useDepartments";
+import { useDesignations } from "@/hooks/useDesignations";
 import { employeeFormSchema } from "@/lib/validation/employee";
 import type { EmployeeFormValues } from "@/lib/validation/employee";
 import { formatCurrency, formatDate, getInitials } from "@/lib/format";
@@ -84,6 +80,8 @@ const STATUS_LABELS: Record<Employee["status"], string> = {
   terminated: "Terminated",
 };
 
+const NONE_VALUE = "__none__";
+
 function getEmptyValues(): EmployeeFormValues {
   return {
     full_name: "",
@@ -91,6 +89,8 @@ function getEmptyValues(): EmployeeFormValues {
     email: "",
     employee_type: "full-time",
     status: "active",
+    department_id: NONE_VALUE,
+    designation_id: NONE_VALUE,
     salary: 0,
     join_date: new Date().toISOString().split("T")[0],
     employee_code: "",
@@ -109,7 +109,7 @@ function getEmptyValues(): EmployeeFormValues {
 function emptyToNull(value: string | null | undefined): string | null {
   if (!value) return null;
   const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
+  return trimmed.length > 0 && trimmed !== NONE_VALUE ? trimmed : null;
 }
 
 function typeBadgeVariant(type: Employee["employee_type"]): BadgeVariant {
@@ -139,6 +139,8 @@ function statusBadgeVariant(status: Employee["status"]): BadgeVariant {
 
 export default function EmployeesPage() {
   const { data: employees, isLoading, isError, error } = useEmployees();
+  const { data: departments = [] } = useDepartments();
+  const { data: designations = [] } = useDesignations();
   const createEmployee = useCreateEmployee();
   const updateEmployee = useUpdateEmployee();
   const deleteEmployee = useDeleteEmployee();
@@ -148,6 +150,7 @@ export default function EmployeesPage() {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [departmentFilter, setDepartmentFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortOption>("name_asc");
   const [formOpen, setFormOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -158,6 +161,27 @@ export default function EmployeesPage() {
     resolver: zodResolver(employeeFormSchema),
     defaultValues: getEmptyValues(),
   });
+
+  const departmentById = useMemo(() => {
+    const map = new Map<string, string>();
+    departments.forEach((dept) => map.set(dept.id, dept.name));
+    return map;
+  }, [departments]);
+
+  const designationById = useMemo(() => {
+    const map = new Map<string, string>();
+    designations.forEach((desig) => map.set(desig.id, desig.title));
+    return map;
+  }, [designations]);
+
+  const watchedDepartmentId = form.watch("department_id");
+  const availableDesignations = useMemo(() => {
+    const deptId = emptyToNull(watchedDepartmentId);
+    if (!deptId) return designations;
+    return designations.filter(
+      (desig) => desig.department_id === deptId || desig.department_id === null,
+    );
+  }, [designations, watchedDepartmentId]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -170,7 +194,9 @@ export default function EmployeesPage() {
         (e.employee_code?.toLowerCase().includes(query) ?? false);
       const matchType = typeFilter === "all" || e.employee_type === typeFilter;
       const matchStatus = statusFilter === "all" || e.status === statusFilter;
-      return matchSearch && matchType && matchStatus;
+      const matchDepartment =
+        departmentFilter === "all" || e.department_id === departmentFilter;
+      return matchSearch && matchType && matchStatus && matchDepartment;
     });
 
     return [...list].sort((a, b) => {
@@ -188,7 +214,7 @@ export default function EmployeesPage() {
           return a.full_name.localeCompare(b.full_name);
       }
     });
-  }, [employees, search, typeFilter, statusFilter, sortBy]);
+  }, [employees, search, typeFilter, statusFilter, departmentFilter, sortBy]);
 
   const closeForm = () => {
     setFormOpen(false);
@@ -203,6 +229,8 @@ export default function EmployeesPage() {
       email: values.email.trim(),
       employee_type: values.employee_type,
       status: values.status,
+      department_id: emptyToNull(values.department_id),
+      designation_id: emptyToNull(values.designation_id),
       salary: values.salary,
       join_date: values.join_date,
       employee_code: emptyToNull(values.employee_code),
@@ -232,6 +260,8 @@ export default function EmployeesPage() {
       email: emp.email,
       employee_type: emp.employee_type,
       status: emp.status,
+      department_id: emp.department_id ?? NONE_VALUE,
+      designation_id: emp.designation_id ?? NONE_VALUE,
       salary: emp.salary,
       join_date: emp.join_date,
       employee_code: emp.employee_code ?? "",
@@ -337,6 +367,75 @@ export default function EmployeesPage() {
                         <FormControl>
                           <Input placeholder="EMP-001" {...field} value={field.value ?? ""} />
                         </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="department_id"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Department</FormLabel>
+                        <Select
+                          value={field.value || NONE_VALUE}
+                          onValueChange={(value) => {
+                            field.onChange(value);
+                            const currentDesigId = emptyToNull(form.getValues("designation_id"));
+                            const nextDeptId = emptyToNull(value);
+                            if (currentDesigId && nextDeptId) {
+                              const desig = designations.find((d) => d.id === currentDesigId);
+                              if (desig && desig.department_id && desig.department_id !== nextDeptId) {
+                                form.setValue("designation_id", NONE_VALUE);
+                              }
+                            }
+                          }}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select department" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value={NONE_VALUE}>None</SelectItem>
+                            {departments.map((dept) => (
+                              <SelectItem key={dept.id} value={dept.id}>
+                                {dept.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="designation_id"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Designation</FormLabel>
+                        <Select
+                          value={field.value || NONE_VALUE}
+                          onValueChange={field.onChange}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select designation" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value={NONE_VALUE}>None</SelectItem>
+                            {availableDesignations.map((desig) => (
+                              <SelectItem key={desig.id} value={desig.id}>
+                                {desig.title}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -561,6 +660,19 @@ export default function EmployeesPage() {
             <SelectItem value="terminated">Terminated</SelectItem>
           </SelectContent>
         </Select>
+        <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+          <SelectTrigger className="w-[170px]">
+            <SelectValue placeholder="All Departments" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Departments</SelectItem>
+            {departments.map((dept) => (
+              <SelectItem key={dept.id} value={dept.id}>
+                {dept.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
           <SelectTrigger className="w-[160px]">
             <SelectValue placeholder="Sort by" />
@@ -582,6 +694,7 @@ export default function EmployeesPage() {
             <TableRow>
               <TableHead>Employee</TableHead>
               <TableHead>Role</TableHead>
+              <TableHead>Department</TableHead>
               <TableHead>Type</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Account</TableHead>
@@ -595,6 +708,7 @@ export default function EmployeesPage() {
                 <TableRow key={i}>
                   <TableCell><Skeleton className="h-8 w-48" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-24" /></TableCell>
+                  <TableCell><Skeleton className="h-6 w-24" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-20" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-20" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-20" /></TableCell>
@@ -604,7 +718,7 @@ export default function EmployeesPage() {
               ))
             ) : filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                   No employees found
                 </TableCell>
               </TableRow>
@@ -629,6 +743,15 @@ export default function EmployeesPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-sm">{emp.role}</TableCell>
+                  <TableCell className="text-sm">
+                    {emp.department_id && departmentById.get(emp.department_id) ? (
+                      <Badge variant="outline">
+                        {departmentById.get(emp.department_id)}
+                      </Badge>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <Badge variant={typeBadgeVariant(emp.employee_type)}>
                       {emp.employee_type}
@@ -781,6 +904,18 @@ export default function EmployeesPage() {
                   <div className="flex justify-between gap-4">
                     <span className="text-muted-foreground">Employee Code</span>
                     <span>{selectedEmployee.employee_code}</span>
+                  </div>
+                )}
+                {selectedEmployee.department_id && departmentById.get(selectedEmployee.department_id) && (
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Department</span>
+                    <span>{departmentById.get(selectedEmployee.department_id)}</span>
+                  </div>
+                )}
+                {selectedEmployee.designation_id && designationById.get(selectedEmployee.designation_id) && (
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Designation</span>
+                    <span>{designationById.get(selectedEmployee.designation_id)}</span>
                   </div>
                 )}
                 {selectedEmployee.phone && (

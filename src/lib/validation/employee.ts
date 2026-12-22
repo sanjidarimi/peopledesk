@@ -30,6 +30,16 @@ const optionalDate = z
   .optional()
   .nullable();
 
+const optionalUuid = z
+  .string()
+  .trim()
+  .refine(
+    (value) => !value || z.string().uuid().safeParse(value).success,
+    { message: "Select a valid option" },
+  )
+  .optional()
+  .nullable();
+
 export const employeeTypeSchema = z.enum(["full-time", "part-time", "internship"]);
 
 export const employeeStatusSchema = z.enum([
@@ -54,6 +64,8 @@ export const employeeFormSchema = z.object({
   email: z.string().trim().email("Enter a valid email address"),
   employee_type: employeeTypeSchema,
   status: employeeStatusSchema.default("active"),
+  department_id: optionalUuid,
+  designation_id: optionalUuid,
   salary: z.coerce
     .number({ invalid_type_error: "Salary must be a number" })
     .min(0, "Salary cannot be negative")
