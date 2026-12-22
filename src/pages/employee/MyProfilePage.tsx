@@ -1,8 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Loader2, Save, UserCircle } from "lucide-react";
+import { AlertCircle, Download, FileText, Loader2, Save, Upload, UserCircle } from "lucide-react";
+import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  DOCUMENT_TYPE_LABELS,
+  useEmployeeDocuments,
+} from "@/hooks/useEmployeeDocuments";
+import type { EmployeeDocumentType } from "@/hooks/useEmployeeDocuments";
 import { useMyEmployeeRecord, useUpdateMyProfile } from "@/hooks/useEmployees";
+import { createSignedFileUrl, formatFileSize, uploadAvatar } from "@/lib/storage";
 import { myProfileSchema } from "@/lib/validation/employee";
 import type { MyProfileFormValues } from "@/lib/validation/employee";
 import { formatDate, getInitials } from "@/lib/format";
@@ -47,13 +55,37 @@ const DEFAULT_VALUES: MyProfileFormValues = {
 };
 
 export default function MyProfilePage() {
+  const { user } = useAuth();
   const { data: employee, isLoading, isError, error } = useMyEmployeeRecord();
+  const { data: sharedDocuments = [] } = useEmployeeDocuments(employee?.id);
   const updateMyProfile = useUpdateMyProfile();
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [downloadingDocId, setDownloadingDocId] = useState<string | null>(null);
 
   const form = useForm<MyProfileFormValues>({
     resolver: zodResolver(myProfileSchema),
     defaultValues: DEFAULT_VALUES,
   });
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !user?.id) return;
+
+    setUploadingAvatar(true);
+    try {
+      const publicUrl = await uploadAvatar(user.id, file);
+      form.setValue("profile_image_url", publicUrl, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      toast.success("Avatar uploaded. Save profile to apply.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to upload avatar.");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   useEffect(() => {
     if (!employee) return;
@@ -268,14 +300,34 @@ export default function MyProfilePage() {
                   name="profile_image_url"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Profile Image URL</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="https://..."
-                          {...field}
-                          value={field.value ?? ""}
-                        />
-                      </FormControl>
+                      <FormLabel>Profile Image</FormLabel>
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <FormControl>
+                          <Input
+                            placeholder="https://..."
+                            {...field}
+                            value={field.value ?? ""}
+                          />
+                        </FormControl>
+                        <label className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent">
+                          {uploadingAvatar ? (
+                            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="mr-1.5 h-3.5 w-3.5" />
+                          )}
+                          Upload Image
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            className="hidden"
+                            disabled={uploadingAvatar}
+                            onChange={(e) => void handleAvatarUpload(e)}
+                          />
+                        </label>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        PNG, JPG, or WEBP up to 2 MB.
+                      </p>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -370,6 +422,78 @@ export default function MyProfilePage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Shared HR Documents (read-only) */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-display text-lg flex items-center gap-2">
+            <FileText className="h-5 w-5 text-primary" /> My Documents
+          </CardTitle>
+          <CardDescription>
+            Official HR documents shared with you by your administrator
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {sharedDocuments.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No documents have been shared with you yet.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {sharedDocuments.map((doc) => (
+                <div
+                  key={doc.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5"
+                >
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate text-sm font-medium">{doc.title}</p>
+                      <Badge variant="outline" className="text-[10px]">
+                        {DOCUMENT_TYPE_LABELS[doc.doc_type as EmployeeDocumentType] ?? doc.doc_type}
+                      </Badge>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">
+                      {formatFileSize(doc.file_size)}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0 gap-1.5"
+                    disabled={downloadingDocId === doc.id}
+                    onClick={async () => {
+                      setDownloadingDocId(doc.id);
+                      try {
+                        const url = await createSignedFileUrl(
+                          "employee-documents",
+                          doc.storage_path,
+                          300,
+                        );
+                        window.open(url, "_blank", "noopener,noreferrer");
+                      } catch (err) {
+                        toast.error(
+                          err instanceof Error
+                            ? err.message
+                            : "Failed to download document.",
+                        );
+                      } finally {
+                        setDownloadingDocId(null);
+                      }
+                    }}
+                  >
+                    {downloadingDocId === doc.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" />
+                    )}
+                    Download
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

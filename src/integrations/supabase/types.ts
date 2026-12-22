@@ -163,6 +163,286 @@ export type Database = {
           },
         ]
       }
+      employee_documents: {
+        Row: {
+          created_at: string
+          doc_type: string
+          employee_id: string
+          file_size: number | null
+          id: string
+          is_visible_to_employee: boolean
+          mime_type: string | null
+          storage_path: string
+          title: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          doc_type?: string
+          employee_id: string
+          file_size?: number | null
+          id?: string
+          is_visible_to_employee?: boolean
+          mime_type?: string | null
+          storage_path: string
+          title: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          doc_type?: string
+          employee_id?: string
+          file_size?: number | null
+          id?: string
+          is_visible_to_employee?: boolean
+          mime_type?: string | null
+          storage_path?: string
+          title?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_documents_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      holidays: {
+        Row: {
+          created_at: string
+          description: string | null
+          holiday_date: string
+          id: string
+          is_recurring: boolean
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          holiday_date: string
+          id?: string
+          is_recurring?: boolean
+          name: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          holiday_date?: string
+          id?: string
+          is_recurring?: boolean
+          name?: string
+        }
+        Relationships: []
+      }
+      leave_balances: {
+        Row: {
+          allocated_days: number
+          employee_id: string
+          id: string
+          leave_type: Database["public"]["Enums"]["leave_type"]
+          updated_at: string
+          used_days: number
+          year: number
+        }
+        Insert: {
+          allocated_days?: number
+          employee_id: string
+          id?: string
+          leave_type: Database["public"]["Enums"]["leave_type"]
+          updated_at?: string
+          used_days?: number
+          year: number
+        }
+        Update: {
+          allocated_days?: number
+          employee_id?: string
+          id?: string
+          leave_type?: Database["public"]["Enums"]["leave_type"]
+          updated_at?: string
+          used_days?: number
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leave_balances_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_attachments: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_size: number | null
+          id: string
+          mime_type: string | null
+          project_id: string
+          storage_path: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          project_id: string
+          storage_path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          project_id?: string
+          storage_path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_attachments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_attachments: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_size: number | null
+          id: string
+          mime_type: string | null
+          storage_path: string
+          task_id: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          storage_path: string
+          task_id: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          storage_path?: string
+          task_id?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_attachments_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      salary_records: {
+        Row: {
+          allowances: number
+          base_salary: number
+          created_at: string
+          deductions: number
+          employee_id: string
+          id: string
+          net_salary: number | null
+          notes: string | null
+          paid_at: string | null
+          period_month: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          allowances?: number
+          base_salary: number
+          created_at?: string
+          deductions?: number
+          employee_id: string
+          id?: string
+          net_salary?: never
+          notes?: string | null
+          paid_at?: string | null
+          period_month: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          allowances?: number
+          base_salary?: number
+          created_at?: string
+          deductions?: number
+          employee_id?: string
+          id?: string
+          net_salary?: never
+          notes?: string | null
+          paid_at?: string | null
+          period_month?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salary_records_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_schedules: {
+        Row: {
+          created_at: string
+          end_time: string
+          id: string
+          is_default: boolean
+          name: string
+          start_time: string
+          updated_at: string
+          working_days: number[]
+        }
+        Insert: {
+          created_at?: string
+          end_time: string
+          id?: string
+          is_default?: boolean
+          name: string
+          start_time: string
+          updated_at?: string
+          working_days?: number[]
+        }
+        Update: {
+          created_at?: string
+          end_time?: string
+          id?: string
+          is_default?: boolean
+          name?: string
+          start_time?: string
+          updated_at?: string
+          working_days?: number[]
+        }
+        Relationships: []
+      }
       employees: {
         Row: {
           address: string | null
@@ -188,6 +468,7 @@ export type Database = {
           status: Database["public"]["Enums"]["employee_status"]
           updated_at: string
           user_id: string | null
+          work_schedule_id: string | null
         }
         Insert: {
           address?: string | null
@@ -213,6 +494,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["employee_status"]
           updated_at?: string
           user_id?: string | null
+          work_schedule_id?: string | null
         }
         Update: {
           address?: string | null
@@ -836,6 +1118,10 @@ export type Database = {
       is_task_assignee: {
         Args: { p_task_id: string }
         Returns: boolean
+      }
+      mark_payroll_paid: {
+        Args: { p_record_id: string }
+        Returns: Database["public"]["Tables"]["salary_records"]["Row"]
       }
       move_task_kanban: {
         Args: {

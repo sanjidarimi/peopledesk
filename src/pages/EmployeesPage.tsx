@@ -3,8 +3,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEmployees, useCreateEmployee, useUpdateEmployee, useDeleteEmployee, useInviteEmployee } from "@/hooks/useEmployees";
 import type { Employee } from "@/hooks/useEmployees";
+import { useAuth } from "@/hooks/useAuth";
 import { useDepartments } from "@/hooks/useDepartments";
 import { useDesignations } from "@/hooks/useDesignations";
+import { useWorkSchedules } from "@/hooks/useWorkSchedules";
+import { uploadAvatar } from "@/lib/storage";
+import { toast } from "sonner";
+import { EmployeeDocumentsDialog } from "@/components/employees/EmployeeDocumentsDialog";
 import { employeeFormSchema } from "@/lib/validation/employee";
 import type { EmployeeFormValues } from "@/lib/validation/employee";
 import { formatCurrency, formatDate, getInitials } from "@/lib/format";
@@ -65,8 +70,10 @@ import {
   Linkedin,
   Facebook,
   AlertCircle,
+  FileText,
   UserPlus,
   Loader2,
+  Upload,
 } from "lucide-react";
 
 type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
@@ -91,6 +98,7 @@ function getEmptyValues(): EmployeeFormValues {
     status: "active",
     department_id: NONE_VALUE,
     designation_id: NONE_VALUE,
+    work_schedule_id: NONE_VALUE,
     salary: 0,
     join_date: new Date().toISOString().split("T")[0],
     employee_code: "",
@@ -138,14 +146,18 @@ function statusBadgeVariant(status: Employee["status"]): BadgeVariant {
 }
 
 export default function EmployeesPage() {
+  const { user } = useAuth();
   const { data: employees, isLoading, isError, error } = useEmployees();
   const { data: departments = [] } = useDepartments();
   const { data: designations = [] } = useDesignations();
+  const { data: workSchedules = [] } = useWorkSchedules();
   const createEmployee = useCreateEmployee();
   const updateEmployee = useUpdateEmployee();
   const deleteEmployee = useDeleteEmployee();
   const inviteEmployee = useInviteEmployee();
   const [invitingId, setInvitingId] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [docsEmployee, setDocsEmployee] = useState<{ id: string; name: string } | null>(null);
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
@@ -231,6 +243,7 @@ export default function EmployeesPage() {
       status: values.status,
       department_id: emptyToNull(values.department_id),
       designation_id: emptyToNull(values.designation_id),
+      work_schedule_id: emptyToNull(values.work_schedule_id),
       salary: values.salary,
       join_date: values.join_date,
       employee_code: emptyToNull(values.employee_code),
@@ -262,6 +275,7 @@ export default function EmployeesPage() {
       status: emp.status,
       department_id: emp.department_id ?? NONE_VALUE,
       designation_id: emp.designation_id ?? NONE_VALUE,
+      work_schedule_id: emp.work_schedule_id ?? NONE_VALUE,
       salary: emp.salary,
       join_date: emp.join_date,
       employee_code: emp.employee_code ?? "",
@@ -442,6 +456,37 @@ export default function EmployeesPage() {
                   />
                 </div>
 
+                {workSchedules.length > 0 && (
+                  <FormField
+                    control={form.control}
+                    name="work_schedule_id"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Work Schedule / Shift</FormLabel>
+                        <Select
+                          value={field.value || NONE_VALUE}
+                          onValueChange={field.onChange}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select shift" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value={NONE_VALUE}>Default / Unassigned</SelectItem>
+                            {workSchedules.map((sched) => (
+                              <SelectItem key={sched.id} value={sched.id}>
+                                {sched.name} ({sched.start_time.slice(0, 5)}–{sched.end_time.slice(0, 5)})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <FormField
                     control={form.control}
@@ -538,10 +583,51 @@ export default function EmployeesPage() {
                   name="profile_image_url"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Profile Image URL</FormLabel>
-                      <FormControl>
-                        <Input placeholder="https://..." {...field} value={field.value ?? ""} />
-                      </FormControl>
+                      <FormLabel>Profile Image</FormLabel>
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <FormControl>
+                          <Input placeholder="https://..." {...field} value={field.value ?? ""} />
+                        </FormControl>
+                        <label className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent">
+                          {uploadingAvatar ? (
+                            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="mr-1.5 h-3.5 w-3.5" />
+                          )}
+                          Upload
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            className="hidden"
+                            disabled={uploadingAvatar}
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = "";
+                              if (!file || !user?.id) return;
+                              setUploadingAvatar(true);
+                              try {
+                                const url = await uploadAvatar(user.id, file);
+                                form.setValue("profile_image_url", url, {
+                                  shouldDirty: true,
+                                  shouldValidate: true,
+                                });
+                                toast.success("Avatar uploaded");
+                              } catch (err) {
+                                toast.error(
+                                  err instanceof Error
+                                    ? err.message
+                                    : "Failed to upload avatar.",
+                                );
+                              } finally {
+                                setUploadingAvatar(false);
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        PNG, JPG, or WEBP up to 2 MB.
+                      </p>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -822,6 +908,16 @@ export default function EmployeesPage() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        title="Manage employee documents"
+                        onClick={() =>
+                          setDocsEmployee({ id: emp.id, name: emp.full_name })
+                        }
+                      >
+                        <FileText className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => {
                           setSelectedEmployee(emp);
                           setProfileOpen(true);
@@ -981,6 +1077,15 @@ export default function EmployeesPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      <EmployeeDocumentsDialog
+        employeeId={docsEmployee?.id ?? null}
+        employeeName={docsEmployee?.name ?? ""}
+        open={docsEmployee !== null}
+        onOpenChange={(open) => {
+          if (!open) setDocsEmployee(null);
+        }}
+      />
     </div>
   );
 }

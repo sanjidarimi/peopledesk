@@ -66,6 +66,7 @@ export const employeeFormSchema = z.object({
   status: employeeStatusSchema.default("active"),
   department_id: optionalUuid,
   designation_id: optionalUuid,
+  work_schedule_id: optionalUuid,
   salary: z.coerce
     .number({ invalid_type_error: "Salary must be a number" })
     .min(0, "Salary cannot be negative")

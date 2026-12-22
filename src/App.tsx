@@ -21,6 +21,8 @@ import EmployeesPage from "./pages/EmployeesPage";
 import DepartmentsPage from "./pages/DepartmentsPage";
 import LeaveRequestsPage from "./pages/LeaveRequestsPage";
 import AttendancePage from "./pages/AttendancePage";
+import HolidaysSchedulesPage from "./pages/HolidaysSchedulesPage";
+import PayrollPage from "./pages/PayrollPage";
 import OfferLettersPage from "./pages/OfferLettersPage";
 import EventsPage from "./pages/EventsPage";
 import SettingsPage from "./pages/SettingsPage";
@@ -135,6 +137,22 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <LeaveRequestsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/holidays"
+          element={
+            <ProtectedRoute>
+              <HolidaysSchedulesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/payroll"
+          element={
+            <ProtectedRoute>
+              <PayrollPage />
             </ProtectedRoute>
           }
         />

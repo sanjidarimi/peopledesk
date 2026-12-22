@@ -12,12 +12,20 @@ import {
 } from "lucide-react";
 import { differenceInCalendarDays, parseISO } from "date-fns";
 import { useAuth } from "@/hooks/useAuth";
+import { useEmployees } from "@/hooks/useEmployees";
+import {
+  useLeaveBalances,
+  useUpsertLeaveBalance,
+} from "@/hooks/useLeaveBalances";
 import {
   useCancelLeaveRequest,
   useCreateLeaveRequest,
   useLeaveRequests,
   useReviewLeaveRequest,
 } from "@/hooks/useLeaveRequests";
+import type { LeaveType } from "@/lib/validation/leave";
+import { Progress } from "@/components/ui/progress";
+import { Label } from "@/components/ui/label";
 import type {
   LeaveRequestWithEmployee,
   LeaveStatusFilter,
@@ -124,6 +132,18 @@ export default function LeaveRequestsPage() {
   const [applyOpen, setApplyOpen] = useState(false);
   const [reviewTarget, setReviewTarget] = useState<LeaveRequestWithEmployee | null>(null);
   const [reviewAction, setReviewAction] = useState<"approved" | "rejected">("approved");
+  const currentYear = new Date().getFullYear();
+  const [balanceDialogOpen, setBalanceDialogOpen] = useState(false);
+  const [balEmployeeId, setBalEmployeeId] = useState("");
+  const [balLeaveType, setBalLeaveType] = useState<LeaveType>("annual");
+  const [balAllocatedDays, setBalAllocatedDays] = useState("15");
+
+  const { data: employees = [] } = useEmployees();
+  const { data: myBalances = [] } = useLeaveBalances(
+    isAdmin ? undefined : employeeId ?? undefined,
+    currentYear,
+  );
+  const upsertBalance = useUpsertLeaveBalance();
 
   const {
     data: allRequests = [],
@@ -301,6 +321,76 @@ export default function LeaveRequestsPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Leave Balances (M9-06) */}
+      {(myBalances.length > 0 || isAdmin) && (
+        <Card>
+          <CardContent className="p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-base font-semibold">
+                  Leave Balances ({currentYear})
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {isAdmin
+                    ? "Balances auto-deduct when a leave request is approved."
+                    : "Your remaining leave days for the current year."}
+                </p>
+              </div>
+              {isAdmin && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (!balEmployeeId && employees[0]) {
+                      setBalEmployeeId(employees[0].id);
+                    }
+                    setBalanceDialogOpen(true);
+                  }}
+                >
+                  Configure Allocation
+                </Button>
+              )}
+            </div>
+
+            {!isAdmin && myBalances.length > 0 && (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {myBalances.map((balance) => {
+                  const remaining = Math.max(
+                    0,
+                    Number(balance.allocated_days) - Number(balance.used_days),
+                  );
+                  const pct =
+                    Number(balance.allocated_days) > 0
+                      ? Math.min(
+                          100,
+                          Math.round(
+                            (Number(balance.used_days) / Number(balance.allocated_days)) * 100,
+                          ),
+                        )
+                      : 0;
+                  return (
+                    <div key={balance.id} className="rounded-lg border p-3 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium">
+                          {LEAVE_TYPE_LABELS[balance.leave_type]}
+                        </span>
+                        <span className="tabular-nums text-muted-foreground">
+                          {remaining} left
+                        </span>
+                      </div>
+                      <Progress value={pct} className="h-1.5" />
+                      <p className="text-[11px] text-muted-foreground tabular-nums">
+                        {balance.used_days} used of {balance.allocated_days} days
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {!isAdmin && !employeeId && (
         <Alert>
@@ -751,6 +841,102 @@ export default function LeaveRequestsPage() {
               </div>
             </form>
           </Form>
+        </DialogContent>
+      </Dialog>
+      {/* Admin Leave Balance Allocation Dialog */}
+      <Dialog open={balanceDialogOpen} onOpenChange={setBalanceDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Configure Leave Allocation ({currentYear})</DialogTitle>
+            <DialogDescription>
+              Set the yearly allocated days for an employee and leave type.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="space-y-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!balEmployeeId) return;
+              const days = Number(balAllocatedDays);
+              if (Number.isNaN(days) || days < 0) return;
+              try {
+                await upsertBalance.mutateAsync({
+                  employeeId: balEmployeeId,
+                  year: currentYear,
+                  leaveType: balLeaveType,
+                  allocatedDays: days,
+                });
+                setBalanceDialogOpen(false);
+              } catch {
+                // Toast handled by hook.
+              }
+            }}
+          >
+            <div className="space-y-1.5">
+              <Label>Employee</Label>
+              <Select value={balEmployeeId} onValueChange={setBalEmployeeId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select employee" />
+                </SelectTrigger>
+                <SelectContent>
+                  {employees.map((emp) => (
+                    <SelectItem key={emp.id} value={emp.id}>
+                      {emp.full_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label>Leave Type</Label>
+                <Select
+                  value={balLeaveType}
+                  onValueChange={(v) => setBalLeaveType(v as LeaveType)}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LEAVE_TYPES.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {LEAVE_TYPE_LABELS[type]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="bal-days">Allocated Days</Label>
+                <Input
+                  id="bal-days"
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  value={balAllocatedDays}
+                  onChange={(e) => setBalAllocatedDays(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setBalanceDialogOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={!balEmployeeId || upsertBalance.isPending}
+              >
+                {upsertBalance.isPending && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
+                Save Allocation
+              </Button>
+            </div>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

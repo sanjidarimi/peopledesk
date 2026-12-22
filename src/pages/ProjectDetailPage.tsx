@@ -24,9 +24,15 @@ import {
   useProject,
 } from "@/hooks/useProjects";
 import { useProjectMembers } from "@/hooks/useProjectMembers";
+import {
+  useDeleteProjectAttachment,
+  useProjectAttachments,
+  useUploadProjectAttachment,
+} from "@/hooks/useAttachments";
 import { useTasks } from "@/hooks/useTasks";
 import type { TaskWithDetails } from "@/hooks/useTasks";
 import { ActivityFeed } from "@/components/ActivityFeed";
+import { AttachmentsList } from "@/components/AttachmentsList";
 import { ProjectFormDialog } from "@/components/projects/ProjectFormDialog";
 import { ManageMembersDialog } from "@/components/projects/ManageMembersDialog";
 import { MilestonesTab } from "@/components/projects/MilestonesTab";
@@ -96,6 +102,14 @@ export default function ProjectDetailPage() {
     isError: activityIsError,
     error: activityError,
   } = useActivityLog({ projectId: id, limit: 30 });
+  const {
+    data: projectAttachments = [],
+    isLoading: attachmentsLoading,
+    isError: attachmentsIsError,
+    error: attachmentsError,
+  } = useProjectAttachments(id);
+  const uploadProjectAttachment = useUploadProjectAttachment();
+  const deleteProjectAttachment = useDeleteProjectAttachment();
   const archiveProject = useArchiveProject();
   const deleteProject = useDeleteProject();
 
@@ -337,6 +351,9 @@ export default function ProjectDetailPage() {
           </TabsTrigger>
           <TabsTrigger value="milestones">Milestones</TabsTrigger>
           <TabsTrigger value="discussions">Discussions</TabsTrigger>
+          <TabsTrigger value="documents">
+            Documents ({projectAttachments.length})
+          </TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
 
@@ -579,6 +596,39 @@ export default function ProjectDetailPage() {
             projectId={project.id}
             canManage={canManageProject}
           />
+        </TabsContent>
+
+        <TabsContent value="documents">
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-display text-lg">Project Documents</CardTitle>
+              <CardDescription>
+                Share specs, assets, and reference files securely with project members.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <AttachmentsList
+                bucket="project-attachments"
+                items={projectAttachments}
+                isLoading={attachmentsLoading}
+                isError={attachmentsIsError}
+                error={attachmentsError instanceof Error ? attachmentsError : null}
+                isUploading={uploadProjectAttachment.isPending}
+                canUpload
+                canDeleteAll={canManageProject}
+                onUpload={(file) =>
+                  uploadProjectAttachment.mutate({ projectId: project.id, file })
+                }
+                onDelete={(item) =>
+                  deleteProjectAttachment.mutate({
+                    id: item.id,
+                    projectId: project.id,
+                    storagePath: item.storage_path,
+                  })
+                }
+              />
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="activity">

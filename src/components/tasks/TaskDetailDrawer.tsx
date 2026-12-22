@@ -11,12 +11,18 @@ import {
   FolderKanban,
   Loader2,
   MessageSquare,
+  Paperclip,
   Pencil,
   Trash2,
   Users,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useActivityLog } from "@/hooks/useActivityLog";
+import {
+  useDeleteTaskAttachment,
+  useTaskAttachments,
+  useUploadTaskAttachment,
+} from "@/hooks/useAttachments";
 import { useProjectMembers } from "@/hooks/useProjectMembers";
 import {
   useDeleteTask,
@@ -34,6 +40,7 @@ import {
 } from "@/lib/tasks";
 import { formatDate, getInitials } from "@/lib/format";
 import { ActivityFeed } from "@/components/ActivityFeed";
+import { AttachmentsList } from "@/components/AttachmentsList";
 import { TaskCommentsSection } from "@/components/tasks/TaskCommentsSection";
 import { TaskFormDialog } from "@/components/tasks/TaskFormDialog";
 import { TaskSubtasksSection } from "@/components/tasks/TaskSubtasksSection";
@@ -110,6 +117,14 @@ export function TaskDetailDrawer({
   const { data: projectMembers = [] } = useProjectMembers(
     task?.project_id ?? undefined,
   );
+  const {
+    data: taskAttachments = [],
+    isLoading: attachmentsLoading,
+    isError: attachmentsIsError,
+    error: attachmentsError,
+  } = useTaskAttachments(open && taskId ? taskId : undefined);
+  const uploadTaskAttachment = useUploadTaskAttachment();
+  const deleteTaskAttachment = useDeleteTaskAttachment();
 
   const moveTaskKanban = useMoveTaskKanban();
   const updateTask = useUpdateTask();
@@ -421,14 +436,18 @@ export function TaskDetailDrawer({
 
               {/* Placeholder tabs for future milestones */}
               <Tabs defaultValue="checklists" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="checklists" className="gap-1.5">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="checklists" className="gap-1.5 text-xs">
                     <CheckSquare className="h-3.5 w-3.5" />
                     Checklists
                   </TabsTrigger>
-                  <TabsTrigger value="comments" className="gap-1.5">
+                  <TabsTrigger value="comments" className="gap-1.5 text-xs">
                     <MessageSquare className="h-3.5 w-3.5" />
                     Comments
+                  </TabsTrigger>
+                  <TabsTrigger value="files" className="gap-1.5 text-xs">
+                    <Paperclip className="h-3.5 w-3.5" />
+                    Files ({taskAttachments.length})
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent value="checklists">
@@ -439,6 +458,28 @@ export function TaskDetailDrawer({
                 </TabsContent>
                 <TabsContent value="comments">
                   <TaskCommentsSection taskId={task.id} projectId={task.project_id} />
+                </TabsContent>
+                <TabsContent value="files">
+                  <AttachmentsList
+                    bucket="task-attachments"
+                    items={taskAttachments}
+                    isLoading={attachmentsLoading}
+                    isError={attachmentsIsError}
+                    error={attachmentsError instanceof Error ? attachmentsError : null}
+                    isUploading={uploadTaskAttachment.isPending}
+                    canUpload
+                    canDeleteAll={permissions.canFullEdit}
+                    onUpload={(file) =>
+                      uploadTaskAttachment.mutate({ taskId: task.id, file })
+                    }
+                    onDelete={(item) =>
+                      deleteTaskAttachment.mutate({
+                        id: item.id,
+                        taskId: task.id,
+                        storagePath: item.storage_path,
+                      })
+                    }
+                  />
                 </TabsContent>
               </Tabs>
 
