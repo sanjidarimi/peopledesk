@@ -1,5 +1,6 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
+import { NotificationBell } from "@/components/NotificationBell";
 import { useAuth } from "@/hooks/useAuth";
 import logo from "@/assets/techzaa-logo.webp";
 
@@ -16,9 +17,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               <SidebarTrigger />
               <img src={logo} alt="Company Logo" className="h-7 object-contain hidden sm:block" />
             </div>
-            {user && (
-              <span className="text-xs text-muted-foreground">{user.email}</span>
-            )}
+            <div className="flex items-center gap-3">
+              {user && <NotificationBell />}
+              {user && (
+                <span className="text-xs text-muted-foreground hidden sm:inline">
+                  {user.email}
+                </span>
+              )}
+            </div>
           </header>
           <main className="flex-1 p-6 overflow-auto animate-fade-in">
             {children}

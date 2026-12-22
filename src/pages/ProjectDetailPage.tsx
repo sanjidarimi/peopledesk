@@ -30,6 +30,7 @@ import { ActivityFeed } from "@/components/ActivityFeed";
 import { ProjectFormDialog } from "@/components/projects/ProjectFormDialog";
 import { ManageMembersDialog } from "@/components/projects/ManageMembersDialog";
 import { MilestonesTab } from "@/components/projects/MilestonesTab";
+import { ProjectDiscussionsTab } from "@/components/projects/ProjectDiscussionsTab";
 import { KanbanBoard } from "@/components/tasks/KanbanBoard";
 import { TaskTableView } from "@/components/tasks/TaskTableView";
 import { TaskFormDialog } from "@/components/tasks/TaskFormDialog";
@@ -335,6 +336,7 @@ export default function ProjectDetailPage() {
             Tasks ({projectTasks.length})
           </TabsTrigger>
           <TabsTrigger value="milestones">Milestones</TabsTrigger>
+          <TabsTrigger value="discussions">Discussions</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
 
@@ -568,6 +570,13 @@ export default function ProjectDetailPage() {
           <MilestonesTab
             projectId={project.id}
             tasks={projectTasks}
+            canManage={canManageProject}
+          />
+        </TabsContent>
+
+        <TabsContent value="discussions">
+          <ProjectDiscussionsTab
+            projectId={project.id}
             canManage={canManageProject}
           />
         </TabsContent>

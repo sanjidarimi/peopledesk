@@ -34,6 +34,7 @@ import {
 } from "@/lib/tasks";
 import { formatDate, getInitials } from "@/lib/format";
 import { ActivityFeed } from "@/components/ActivityFeed";
+import { TaskCommentsSection } from "@/components/tasks/TaskCommentsSection";
 import { TaskFormDialog } from "@/components/tasks/TaskFormDialog";
 import { TaskSubtasksSection } from "@/components/tasks/TaskSubtasksSection";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -437,9 +438,7 @@ export function TaskDetailDrawer({
                   />
                 </TabsContent>
                 <TabsContent value="comments">
-                  <div className="rounded-lg border border-dashed p-6 text-center text-xs text-muted-foreground">
-                    Task comments and @mentions will be available in Milestone 08.
-                  </div>
+                  <TaskCommentsSection taskId={task.id} projectId={task.project_id} />
                 </TabsContent>
               </Tabs>
 
