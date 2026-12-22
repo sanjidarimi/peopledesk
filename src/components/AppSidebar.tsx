@@ -8,6 +8,8 @@ import {
   Moon,
   Sun,
   LogOut,
+  UserCircle,
+  BookUser,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +33,7 @@ import logo from "@/assets/techzaa-logo.webp";
 const adminMenuItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Employees", url: "/employees", icon: Users },
+  { title: "Directory", url: "/directory", icon: BookUser },
   { title: "Attendance", url: "/attendance", icon: CalendarCheck },
   { title: "Offer Letters", url: "/offer-letters", icon: FileText },
   { title: "Events / Emails", url: "/events", icon: Mail },
@@ -39,6 +42,9 @@ const adminMenuItems = [
 
 const employeeMenuItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Directory", url: "/directory", icon: BookUser },
+  { title: "My Attendance", url: "/my-attendance", icon: CalendarCheck },
+  { title: "My Profile", url: "/my-profile", icon: UserCircle },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 

@@ -1,86 +1,254 @@
-import { useState } from "react";
-import { useEmployees, useCreateEmployee, useUpdateEmployee, useDeleteEmployee } from "@/hooks/useEmployees";
-import type { Employee, EmployeeInsert } from "@/hooks/useEmployees";
+import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  useEmployees,
+  useCreateEmployee,
+  useUpdateEmployee,
+  useDeleteEmployee,
+  useInviteEmployee,
+} from "@/hooks/useEmployees";
+import type { Employee } from "@/hooks/useEmployees";
+import { employeeFormSchema } from "@/lib/validation/employee";
+import type { EmployeeFormValues } from "@/lib/validation/employee";
+import { formatCurrency, formatDate, getInitials } from "@/lib/format";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Plus, Search, Pencil, Trash2, Eye, Github, Linkedin, X } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { format } from "date-fns";
+import {
+  Plus,
+  Search,
+  Pencil,
+  Trash2,
+  Eye,
+  Github,
+  Linkedin,
+  Facebook,
+  AlertCircle,
+  UserPlus,
+  Loader2,
+} from "lucide-react";
 
-const emptyForm: EmployeeInsert = {
-  full_name: "",
-  role: "",
-  email: "",
-  employee_type: "full-time",
-  salary: 0,
-  join_date: new Date().toISOString().split("T")[0],
+type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
+type SortOption = "name_asc" | "name_desc" | "join_desc" | "join_asc" | "status";
+
+const STATUS_LABELS: Record<Employee["status"], string> = {
+  active: "Active",
+  probation: "Probation",
+  on_leave: "On Leave",
+  inactive: "Inactive",
+  terminated: "Terminated",
 };
 
+function getEmptyValues(): EmployeeFormValues {
+  return {
+    full_name: "",
+    role: "",
+    email: "",
+    employee_type: "full-time",
+    status: "active",
+    salary: 0,
+    join_date: new Date().toISOString().split("T")[0],
+    employee_code: "",
+    phone: "",
+    address: "",
+    emergency_contact: "",
+    date_of_birth: "",
+    profile_image_url: "",
+    github_link: "",
+    linkedin_link: "",
+    discord_username: "",
+    facebook_profile: "",
+  };
+}
+
+function emptyToNull(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function typeBadgeVariant(type: Employee["employee_type"]): BadgeVariant {
+  switch (type) {
+    case "full-time":
+      return "default";
+    case "part-time":
+      return "secondary";
+    case "internship":
+      return "outline";
+  }
+}
+
+function statusBadgeVariant(status: Employee["status"]): BadgeVariant {
+  switch (status) {
+    case "active":
+      return "default";
+    case "probation":
+    case "on_leave":
+      return "secondary";
+    case "inactive":
+      return "outline";
+    case "terminated":
+      return "destructive";
+  }
+}
+
 export default function EmployeesPage() {
-  const { data: employees, isLoading } = useEmployees();
+  const { data: employees, isLoading, isError, error } = useEmployees();
   const createEmployee = useCreateEmployee();
   const updateEmployee = useUpdateEmployee();
   const deleteEmployee = useDeleteEmployee();
+  const inviteEmployee = useInviteEmployee();
+  const [invitingId, setInvitingId] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<SortOption>("name_asc");
   const [formOpen, setFormOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
-  const [form, setForm] = useState<EmployeeInsert>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const filtered = employees?.filter((e) => {
-    const matchSearch =
-      e.full_name.toLowerCase().includes(search.toLowerCase()) ||
-      e.email.toLowerCase().includes(search.toLowerCase()) ||
-      e.role.toLowerCase().includes(search.toLowerCase());
-    const matchType = typeFilter === "all" || e.employee_type === typeFilter;
-    return matchSearch && matchType;
-  }) || [];
+  const form = useForm<EmployeeFormValues>({
+    resolver: zodResolver(employeeFormSchema),
+    defaultValues: getEmptyValues(),
+  });
 
-  const handleSubmit = () => {
-    if (!form.full_name || !form.email || !form.role) return;
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const list = (employees ?? []).filter((e) => {
+      const matchSearch =
+        !query ||
+        e.full_name.toLowerCase().includes(query) ||
+        e.email.toLowerCase().includes(query) ||
+        e.role.toLowerCase().includes(query) ||
+        (e.employee_code?.toLowerCase().includes(query) ?? false);
+      const matchType = typeFilter === "all" || e.employee_type === typeFilter;
+      const matchStatus = statusFilter === "all" || e.status === statusFilter;
+      return matchSearch && matchType && matchStatus;
+    });
+
+    return [...list].sort((a, b) => {
+      switch (sortBy) {
+        case "name_desc":
+          return b.full_name.localeCompare(a.full_name);
+        case "join_desc":
+          return b.join_date.localeCompare(a.join_date);
+        case "join_asc":
+          return a.join_date.localeCompare(b.join_date);
+        case "status":
+          return a.status.localeCompare(b.status) || a.full_name.localeCompare(b.full_name);
+        case "name_asc":
+        default:
+          return a.full_name.localeCompare(b.full_name);
+      }
+    });
+  }, [employees, search, typeFilter, statusFilter, sortBy]);
+
+  const closeForm = () => {
+    setFormOpen(false);
+    setEditingId(null);
+    form.reset(getEmptyValues());
+  };
+
+  const onSubmit = (values: EmployeeFormValues) => {
+    const payload = {
+      full_name: values.full_name.trim(),
+      role: values.role.trim(),
+      email: values.email.trim(),
+      employee_type: values.employee_type,
+      status: values.status,
+      salary: values.salary,
+      join_date: values.join_date,
+      employee_code: emptyToNull(values.employee_code),
+      phone: emptyToNull(values.phone),
+      address: emptyToNull(values.address),
+      emergency_contact: emptyToNull(values.emergency_contact),
+      date_of_birth: emptyToNull(values.date_of_birth),
+      profile_image_url: emptyToNull(values.profile_image_url),
+      github_link: emptyToNull(values.github_link),
+      linkedin_link: emptyToNull(values.linkedin_link),
+      discord_username: emptyToNull(values.discord_username),
+      facebook_profile: emptyToNull(values.facebook_profile),
+    };
+
     if (editingId) {
-      updateEmployee.mutate({ id: editingId, ...form }, { onSuccess: () => { setFormOpen(false); setEditingId(null); setForm(emptyForm); } });
+      updateEmployee.mutate({ id: editingId, ...payload }, { onSuccess: closeForm });
     } else {
-      createEmployee.mutate(form, { onSuccess: () => { setFormOpen(false); setForm(emptyForm); } });
+      createEmployee.mutate(payload, { onSuccess: closeForm });
     }
   };
 
   const openEdit = (emp: Employee) => {
     setEditingId(emp.id);
-    setForm({
+    form.reset({
       full_name: emp.full_name,
       role: emp.role,
       email: emp.email,
-      github_link: emp.github_link,
-      linkedin_link: emp.linkedin_link,
-      discord_username: emp.discord_username,
-      facebook_profile: emp.facebook_profile,
-      profile_image_url: emp.profile_image_url,
-      join_date: emp.join_date,
       employee_type: emp.employee_type,
+      status: emp.status,
       salary: emp.salary,
+      join_date: emp.join_date,
+      employee_code: emp.employee_code ?? "",
+      phone: emp.phone ?? "",
+      address: emp.address ?? "",
+      emergency_contact: emp.emergency_contact ?? "",
+      date_of_birth: emp.date_of_birth ?? "",
+      profile_image_url: emp.profile_image_url ?? "",
+      github_link: emp.github_link ?? "",
+      linkedin_link: emp.linkedin_link ?? "",
+      discord_username: emp.discord_username ?? "",
+      facebook_profile: emp.facebook_profile ?? "",
     });
     setFormOpen(true);
   };
 
-  const typeBadgeVariant = (type: string) => {
-    switch (type) {
-      case "full-time": return "default";
-      case "part-time": return "secondary";
-      case "internship": return "outline";
-      default: return "default";
-    }
-  };
+  const isSaving = createEmployee.isPending || updateEmployee.isPending;
 
   return (
     <div className="space-y-6">
@@ -89,90 +257,290 @@ export default function EmployeesPage() {
           <h1 className="font-display text-3xl font-bold">Employees</h1>
           <p className="text-muted-foreground mt-1">Manage your team members</p>
         </div>
-        <Dialog open={formOpen} onOpenChange={(o) => { setFormOpen(o); if (!o) { setEditingId(null); setForm(emptyForm); } }}>
+        <Dialog
+          open={formOpen}
+          onOpenChange={(open) => {
+            if (!open) {
+              closeForm();
+            } else {
+              setFormOpen(true);
+            }
+          }}
+        >
           <DialogTrigger asChild>
-            <Button><Plus className="mr-2 h-4 w-4" /> Add Employee</Button>
+            <Button
+              onClick={() => {
+                setEditingId(null);
+                form.reset(getEmptyValues());
+              }}
+            >
+              <Plus className="mr-2 h-4 w-4" /> Add Employee
+            </Button>
           </DialogTrigger>
           <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="font-display">{editingId ? "Edit Employee" : "Add Employee"}</DialogTitle>
+              <DialogTitle className="font-display">
+                {editingId ? "Edit Employee" : "Add Employee"}
+              </DialogTitle>
             </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Full Name *</Label>
-                  <Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="full_name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name *</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Jane Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="role"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Role *</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Software Engineer" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-                <div className="space-y-2">
-                  <Label>Role *</Label>
-                  <Input value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} />
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem className="sm:col-span-2">
+                        <FormLabel>Email *</FormLabel>
+                        <FormControl>
+                          <Input type="email" placeholder="jane@company.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="employee_code"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Code</FormLabel>
+                        <FormControl>
+                          <Input placeholder="EMP-001" {...field} value={field.value ?? ""} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Email *</Label>
-                <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Employee Type</Label>
-                  <Select value={form.employee_type} onValueChange={(v) => setForm({ ...form, employee_type: v as any })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="full-time">Full-time</SelectItem>
-                      <SelectItem value="part-time">Part-time</SelectItem>
-                      <SelectItem value="internship">Internship</SelectItem>
-                    </SelectContent>
-                  </Select>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="employee_type"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Type</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="full-time">Full-time</SelectItem>
+                            <SelectItem value="part-time">Part-time</SelectItem>
+                            <SelectItem value="internship">Internship</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Status</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="active">Active</SelectItem>
+                            <SelectItem value="probation">Probation</SelectItem>
+                            <SelectItem value="on_leave">On Leave</SelectItem>
+                            <SelectItem value="inactive">Inactive</SelectItem>
+                            <SelectItem value="terminated">Terminated</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="salary"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Salary (BDT)</FormLabel>
+                        <FormControl>
+                          <Input type="number" min={0} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-                <div className="space-y-2">
-                  <Label>Salary</Label>
-                  <Input type="number" value={form.salary ?? 0} onChange={(e) => setForm({ ...form, salary: Number(e.target.value) })} />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="join_date"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Join Date *</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone</FormLabel>
+                        <FormControl>
+                          <Input placeholder="+880..." {...field} value={field.value ?? ""} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Join Date</Label>
-                <Input type="date" value={form.join_date ?? ""} onChange={(e) => setForm({ ...form, join_date: e.target.value })} />
-              </div>
-              <div className="space-y-2">
-                <Label>Profile Image URL</Label>
-                <Input value={form.profile_image_url ?? ""} onChange={(e) => setForm({ ...form, profile_image_url: e.target.value })} />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>GitHub</Label>
-                  <Input value={form.github_link ?? ""} onChange={(e) => setForm({ ...form, github_link: e.target.value })} />
+
+                <FormField
+                  control={form.control}
+                  name="profile_image_url"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Profile Image URL</FormLabel>
+                      <FormControl>
+                        <Input placeholder="https://..." {...field} value={field.value ?? ""} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="github_link"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>GitHub</FormLabel>
+                        <FormControl>
+                          <Input placeholder="https://github.com/..." {...field} value={field.value ?? ""} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="linkedin_link"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>LinkedIn</FormLabel>
+                        <FormControl>
+                          <Input placeholder="https://linkedin.com/in/..." {...field} value={field.value ?? ""} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-                <div className="space-y-2">
-                  <Label>LinkedIn</Label>
-                  <Input value={form.linkedin_link ?? ""} onChange={(e) => setForm({ ...form, linkedin_link: e.target.value })} />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="discord_username"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Discord</FormLabel>
+                        <FormControl>
+                          <Input placeholder="username" {...field} value={field.value ?? ""} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="facebook_profile"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Facebook</FormLabel>
+                        <FormControl>
+                          <Input placeholder="https://facebook.com/..." {...field} value={field.value ?? ""} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Discord</Label>
-                  <Input value={form.discord_username ?? ""} onChange={(e) => setForm({ ...form, discord_username: e.target.value })} />
-                </div>
-                <div className="space-y-2">
-                  <Label>Facebook</Label>
-                  <Input value={form.facebook_profile ?? ""} onChange={(e) => setForm({ ...form, facebook_profile: e.target.value })} />
-                </div>
-              </div>
-              <Button onClick={handleSubmit} disabled={createEmployee.isPending || updateEmployee.isPending}>
-                {editingId ? "Update" : "Add"} Employee
-              </Button>
-            </div>
+
+                <Button type="submit" disabled={isSaving}>
+                  {isSaving ? "Saving..." : editingId ? "Update Employee" : "Add Employee"}
+                </Button>
+              </form>
+            </Form>
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Error State */}
+      {isError && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Failed to load employees</AlertTitle>
+          <AlertDescription>
+            {error instanceof Error ? error.message : "An unexpected error occurred."}
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* Filters */}
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search employees..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input
+            placeholder="Search name, email, role or code..."
+            className="pl-9"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-[150px]"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-[140px]">
+            <SelectValue placeholder="All Types" />
+          </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Types</SelectItem>
             <SelectItem value="full-time">Full-time</SelectItem>
@@ -180,16 +548,43 @@ export default function EmployeesPage() {
             <SelectItem value="internship">Internship</SelectItem>
           </SelectContent>
         </Select>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-[140px]">
+            <SelectValue placeholder="All Statuses" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Statuses</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="probation">Probation</SelectItem>
+            <SelectItem value="on_leave">On Leave</SelectItem>
+            <SelectItem value="inactive">Inactive</SelectItem>
+            <SelectItem value="terminated">Terminated</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
+          <SelectTrigger className="w-[160px]">
+            <SelectValue placeholder="Sort by" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="name_asc">Name (A–Z)</SelectItem>
+            <SelectItem value="name_desc">Name (Z–A)</SelectItem>
+            <SelectItem value="join_desc">Newest Join Date</SelectItem>
+            <SelectItem value="join_asc">Oldest Join Date</SelectItem>
+            <SelectItem value="status">Status</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border bg-card overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Employee</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Type</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Account</TableHead>
               <TableHead>Join Date</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -201,13 +596,15 @@ export default function EmployeesPage() {
                   <TableCell><Skeleton className="h-8 w-48" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-24" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-20" /></TableCell>
+                  <TableCell><Skeleton className="h-6 w-20" /></TableCell>
+                  <TableCell><Skeleton className="h-6 w-20" /></TableCell>
                   <TableCell><Skeleton className="h-6 w-24" /></TableCell>
                   <TableCell><Skeleton className="h-8 w-24 ml-auto" /></TableCell>
                 </TableRow>
               ))
             ) : filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                   No employees found
                 </TableCell>
               </TableRow>
@@ -219,25 +616,94 @@ export default function EmployeesPage() {
                       <Avatar className="h-9 w-9">
                         <AvatarImage src={emp.profile_image_url ?? undefined} />
                         <AvatarFallback className="bg-primary/10 text-primary text-xs">
-                          {emp.full_name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                          {getInitials(emp.full_name)}
                         </AvatarFallback>
                       </Avatar>
                       <div>
                         <p className="font-medium text-sm">{emp.full_name}</p>
-                        <p className="text-xs text-muted-foreground">{emp.email}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {emp.email}
+                          {emp.employee_code ? ` · ${emp.employee_code}` : ""}
+                        </p>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell className="text-sm">{emp.role}</TableCell>
                   <TableCell>
-                    <Badge variant={typeBadgeVariant(emp.employee_type) as any}>{emp.employee_type}</Badge>
+                    <Badge variant={typeBadgeVariant(emp.employee_type)}>
+                      {emp.employee_type}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={statusBadgeVariant(emp.status)}>
+                      {STATUS_LABELS[emp.status]}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={emp.user_id ? "default" : "outline"}>
+                      {emp.user_id ? "Linked" : "Not Invited"}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {format(new Date(emp.join_date), "MMM d, yyyy")}
+                    {formatDate(emp.join_date)}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => { setSelectedEmployee(emp); setProfileOpen(true); }}>
+                      {!emp.user_id && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Invite employee login"
+                              disabled={invitingId === emp.id && inviteEmployee.isPending}
+                            >
+                              {invitingId === emp.id && inviteEmployee.isPending ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <UserPlus className="h-4 w-4 text-primary" />
+                              )}
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Send login invitation?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Send an account invitation email to {emp.email} and link it
+                                to {emp.full_name}.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => {
+                                  setInvitingId(emp.id);
+                                  inviteEmployee.mutate(
+                                    {
+                                      employee_id: emp.id,
+                                      email: emp.email,
+                                      full_name: emp.full_name,
+                                    },
+                                    {
+                                      onSettled: () => setInvitingId(null),
+                                    },
+                                  );
+                                }}
+                              >
+                                Send Invite
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                          setSelectedEmployee(emp);
+                          setProfileOpen(true);
+                        }}
+                      >
                         <Eye className="h-4 w-4" />
                       </Button>
                       <Button variant="ghost" size="icon" onClick={() => openEdit(emp)}>
@@ -245,16 +711,22 @@ export default function EmployeesPage() {
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                          <Button variant="ghost" size="icon">
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
                             <AlertDialogTitle>Delete employee?</AlertDialogTitle>
-                            <AlertDialogDescription>This will permanently delete {emp.full_name}.</AlertDialogDescription>
+                            <AlertDialogDescription>
+                              This will permanently delete {emp.full_name}.
+                            </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => deleteEmployee.mutate(emp.id)}>Delete</AlertDialogAction>
+                            <AlertDialogAction onClick={() => deleteEmployee.mutate(emp.id)}>
+                              Delete
+                            </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
@@ -279,32 +751,94 @@ export default function EmployeesPage() {
                 <Avatar className="h-16 w-16">
                   <AvatarImage src={selectedEmployee.profile_image_url ?? undefined} />
                   <AvatarFallback className="bg-primary/10 text-primary text-lg">
-                    {selectedEmployee.full_name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                    {getInitials(selectedEmployee.full_name)}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="font-display text-xl font-bold">{selectedEmployee.full_name}</h3>
+                  <h3 className="font-display text-xl font-bold">
+                    {selectedEmployee.full_name}
+                  </h3>
                   <p className="text-muted-foreground">{selectedEmployee.role}</p>
-                  <Badge variant={typeBadgeVariant(selectedEmployee.employee_type) as any} className="mt-1">
-                    {selectedEmployee.employee_type}
-                  </Badge>
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    <Badge variant={typeBadgeVariant(selectedEmployee.employee_type)}>
+                      {selectedEmployee.employee_type}
+                    </Badge>
+                    <Badge variant={statusBadgeVariant(selectedEmployee.status)}>
+                      {STATUS_LABELS[selectedEmployee.status]}
+                    </Badge>
+                    <Badge variant={selectedEmployee.user_id ? "default" : "outline"}>
+                      {selectedEmployee.user_id ? "Linked" : "Not Invited"}
+                    </Badge>
+                  </div>
                 </div>
               </div>
               <div className="grid gap-3 text-sm">
-                <div className="flex justify-between"><span className="text-muted-foreground">Email</span><span>{selectedEmployee.email}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Salary</span><span>${selectedEmployee.salary.toLocaleString()}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Join Date</span><span>{format(new Date(selectedEmployee.join_date), "MMM d, yyyy")}</span></div>
-                {selectedEmployee.discord_username && <div className="flex justify-between"><span className="text-muted-foreground">Discord</span><span>{selectedEmployee.discord_username}</span></div>}
+                <div className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">Email</span>
+                  <span className="truncate">{selectedEmployee.email}</span>
+                </div>
+                {selectedEmployee.employee_code && (
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Employee Code</span>
+                    <span>{selectedEmployee.employee_code}</span>
+                  </div>
+                )}
+                {selectedEmployee.phone && (
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Phone</span>
+                    <span>{selectedEmployee.phone}</span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">Salary</span>
+                  <span>{formatCurrency(selectedEmployee.salary)}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">Join Date</span>
+                  <span>{formatDate(selectedEmployee.join_date)}</span>
+                </div>
+                {selectedEmployee.discord_username && (
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Discord</span>
+                    <span>{selectedEmployee.discord_username}</span>
+                  </div>
+                )}
               </div>
               <div className="flex gap-2">
                 {selectedEmployee.github_link && (
-                  <a href={selectedEmployee.github_link} target="_blank" rel="noopener noreferrer">
-                    <Button variant="outline" size="icon"><Github className="h-4 w-4" /></Button>
+                  <a
+                    href={selectedEmployee.github_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile"
+                  >
+                    <Button variant="outline" size="icon">
+                      <Github className="h-4 w-4" />
+                    </Button>
                   </a>
                 )}
                 {selectedEmployee.linkedin_link && (
-                  <a href={selectedEmployee.linkedin_link} target="_blank" rel="noopener noreferrer">
-                    <Button variant="outline" size="icon"><Linkedin className="h-4 w-4" /></Button>
+                  <a
+                    href={selectedEmployee.linkedin_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile"
+                  >
+                    <Button variant="outline" size="icon">
+                      <Linkedin className="h-4 w-4" />
+                    </Button>
+                  </a>
+                )}
+                {selectedEmployee.facebook_profile && (
+                  <a
+                    href={selectedEmployee.facebook_profile}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook profile"
+                  >
+                    <Button variant="outline" size="icon">
+                      <Facebook className="h-4 w-4" />
+                    </Button>
                   </a>
                 )}
               </div>

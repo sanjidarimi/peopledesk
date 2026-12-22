@@ -242,6 +242,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      update_my_profile: {
+        Args: {
+          p_address?: string | null
+          p_date_of_birth?: string | null
+          p_discord_username?: string | null
+          p_emergency_contact?: string | null
+          p_facebook_profile?: string | null
+          p_github_link?: string | null
+          p_linkedin_link?: string | null
+          p_phone?: string | null
+          p_profile_image_url?: string | null
+        }
+        Returns: Database["public"]["Tables"]["employees"]["Row"]
+      }
     }
     Enums: {
       app_role: "admin" | "employee"

@@ -9,6 +9,10 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { useAuth } from "@/hooks/useAuth";
 import DashboardPage from "./pages/DashboardPage";
+import EmployeeDashboardPage from "./pages/employee/EmployeeDashboardPage";
+import MyProfilePage from "./pages/employee/MyProfilePage";
+import MyAttendancePage from "./pages/employee/MyAttendancePage";
+import DirectoryPage from "./pages/DirectoryPage";
 import EmployeesPage from "./pages/EmployeesPage";
 import AttendancePage from "./pages/AttendancePage";
 import OfferLettersPage from "./pages/OfferLettersPage";
@@ -22,7 +26,7 @@ import { Loader2 } from "lucide-react";
 const queryClient = new QueryClient();
 
 function AppRoutes() {
-  const { user, loading } = useAuth();
+  const { user, isAdmin, loading } = useAuth();
   const location = useLocation();
 
   if (location.pathname === "/reset-password") {
@@ -44,7 +48,34 @@ function AppRoutes() {
   return (
     <DashboardLayout>
       <Routes>
-        <Route path="/" element={<DashboardPage />} />
+        <Route
+          path="/"
+          element={isAdmin ? <DashboardPage /> : <EmployeeDashboardPage />}
+        />
+        <Route
+          path="/my-profile"
+          element={
+            <ProtectedRoute>
+              <MyProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-attendance"
+          element={
+            <ProtectedRoute>
+              <MyAttendancePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/directory"
+          element={
+            <ProtectedRoute>
+              <DirectoryPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/employees"
           element={

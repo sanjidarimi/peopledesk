@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEmployees } from "@/hooks/useEmployees";
+import { formatCurrency } from "@/lib/format";
 import { format } from "date-fns";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
@@ -328,8 +329,8 @@ export default function OfferLettersPage() {
                         </p>
 
                         <p style={{ margin: 0 }}>
-                          <strong>Salary:</strong> BDT{" "}
-                          {selectedEmployee.salary.toLocaleString()} / month
+                          <strong>Salary:</strong>{" "}
+                          {formatCurrency(selectedEmployee.salary)} / month
                         </p>
                       </div>
 
