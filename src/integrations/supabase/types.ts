@@ -17,23 +17,46 @@ export type Database = {
       activity_log: {
         Row: {
           action: string
+          actor_id: string | null
           created_at: string
           details: string | null
+          entity_id: string | null
+          entity_type: string | null
           id: string
+          metadata: Json
+          project_id: string | null
         }
         Insert: {
           action: string
+          actor_id?: string | null
           created_at?: string
           details?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
           id?: string
+          metadata?: Json
+          project_id?: string | null
         }
         Update: {
           action?: string
+          actor_id?: string | null
           created_at?: string
           details?: string | null
+          entity_id?: string | null
+          entity_type?: string | null
           id?: string
+          metadata?: Json
+          project_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       attendance: {
         Row: {
@@ -331,6 +354,91 @@ export type Database = {
           },
         ]
       }
+      project_milestones: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          project_id: string
+          sort_order: number
+          status: Database["public"]["Enums"]["milestone_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          project_id: string
+          sort_order?: number
+          status?: Database["public"]["Enums"]["milestone_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          project_id?: string
+          sort_order?: number
+          status?: Database["public"]["Enums"]["milestone_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_milestones_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_subtasks: {
+        Row: {
+          created_at: string
+          id: string
+          is_completed: boolean
+          sort_order: number
+          task_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_completed?: boolean
+          sort_order?: number
+          task_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_completed?: boolean
+          sort_order?: number
+          task_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_subtasks_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       task_assignees: {
         Row: {
           assigned_at: string
@@ -378,6 +486,7 @@ export type Database = {
           description: string | null
           due_date: string | null
           id: string
+          milestone_id: string | null
           position: number
           priority: Database["public"]["Enums"]["priority_level"]
           progress: number
@@ -394,6 +503,7 @@ export type Database = {
           description?: string | null
           due_date?: string | null
           id?: string
+          milestone_id?: string | null
           position?: number
           priority?: Database["public"]["Enums"]["priority_level"]
           progress?: number
@@ -410,6 +520,7 @@ export type Database = {
           description?: string | null
           due_date?: string | null
           id?: string
+          milestone_id?: string | null
           position?: number
           priority?: Database["public"]["Enums"]["priority_level"]
           progress?: number
@@ -633,6 +744,7 @@ export type Database = {
       employee_type: "internship" | "part-time" | "full-time"
       leave_status: "pending" | "approved" | "rejected" | "cancelled"
       leave_type: "annual" | "sick" | "casual" | "unpaid" | "other"
+      milestone_status: "pending" | "in_progress" | "completed" | "overdue"
       priority_level: "low" | "medium" | "high" | "urgent"
       project_member_role: "manager" | "member"
       project_status:
@@ -781,6 +893,7 @@ export const Constants = {
       employee_type: ["internship", "part-time", "full-time"],
       leave_status: ["pending", "approved", "rejected", "cancelled"],
       leave_type: ["annual", "sick", "casual", "unpaid", "other"],
+      milestone_status: ["pending", "in_progress", "completed", "overdue"],
       priority_level: ["low", "medium", "high", "urgent"],
       project_member_role: ["manager", "member"],
       project_status: [

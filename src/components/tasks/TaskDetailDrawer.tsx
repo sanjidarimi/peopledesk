@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  Activity,
   AlertCircle,
   AlertTriangle,
   Calendar,
   CheckSquare,
+  ChevronDown,
+  ChevronUp,
   FolderKanban,
   Loader2,
   MessageSquare,
@@ -13,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useActivityLog } from "@/hooks/useActivityLog";
 import { useProjectMembers } from "@/hooks/useProjectMembers";
 import {
   useDeleteTask,
@@ -29,7 +33,9 @@ import {
   TASK_STATUSES,
 } from "@/lib/tasks";
 import { formatDate, getInitials } from "@/lib/format";
+import { ActivityFeed } from "@/components/ActivityFeed";
 import { TaskFormDialog } from "@/components/tasks/TaskFormDialog";
+import { TaskSubtasksSection } from "@/components/tasks/TaskSubtasksSection";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -80,6 +86,7 @@ export function TaskDetailDrawer({
 }: TaskDetailDrawerProps) {
   const { user, isAdmin, employeeId } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
 
   const {
     data: task,
@@ -87,6 +94,17 @@ export function TaskDetailDrawer({
     isError,
     error,
   } = useTask(open ? taskId ?? undefined : undefined);
+
+  const {
+    data: taskActivity,
+    isLoading: activityLoading,
+    isError: activityIsError,
+    error: activityError,
+  } = useActivityLog({
+    entityType: "task",
+    entityId: open && taskId ? taskId : undefined,
+    limit: 20,
+  });
 
   const { data: projectMembers = [] } = useProjectMembers(
     task?.project_id ?? undefined,
@@ -413,9 +431,10 @@ export function TaskDetailDrawer({
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent value="checklists">
-                  <div className="rounded-lg border border-dashed p-6 text-center text-xs text-muted-foreground">
-                    Subtasks and checklists will be available in Milestone 07.
-                  </div>
+                  <TaskSubtasksSection
+                    taskId={task.id}
+                    canEdit={permissions.canChangeStatus}
+                  />
                 </TabsContent>
                 <TabsContent value="comments">
                   <div className="rounded-lg border border-dashed p-6 text-center text-xs text-muted-foreground">
@@ -423,6 +442,36 @@ export function TaskDetailDrawer({
                   </div>
                 </TabsContent>
               </Tabs>
+
+              <Separator />
+
+              {/* Collapsible Activity Section */}
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() => setActivityOpen((prev) => !prev)}
+                  className="flex w-full items-center justify-between text-left text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Activity className="h-3.5 w-3.5" />
+                    Activity ({taskActivity?.length ?? 0})
+                  </span>
+                  {activityOpen ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                </button>
+                {activityOpen && (
+                  <ActivityFeed
+                    items={taskActivity}
+                    isLoading={activityLoading}
+                    isError={activityIsError}
+                    error={activityError instanceof Error ? activityError : null}
+                    emptyMessage="No activity recorded for this task yet."
+                  />
+                )}
+              </div>
             </>
           )}
         </SheetContent>

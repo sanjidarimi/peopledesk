@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useEmployeeDirectory } from "@/hooks/useEmployees";
 import { useProjects } from "@/hooks/useProjects";
 import { useProjectMembers } from "@/hooks/useProjectMembers";
+import { useMilestones } from "@/hooks/useMilestones";
 import {
   useCreateTask,
   useSyncTaskAssignees,
@@ -85,6 +86,7 @@ function getDefaultValues(
       title: task.title,
       description: task.description ?? "",
       project_id: task.project_id ?? STANDALONE_VALUE,
+      milestone_id: task.milestone_id ?? STANDALONE_VALUE,
       status: task.status,
       priority: task.priority,
       progress: task.progress,
@@ -100,6 +102,7 @@ function getDefaultValues(
     title: "",
     description: "",
     project_id: initialProject,
+    milestone_id: STANDALONE_VALUE,
     status: "todo",
     priority: "medium",
     progress: 0,
@@ -145,6 +148,7 @@ export function TaskFormDialog({
   const { data: projectMembers = [], isLoading: membersLoading } = useProjectMembers(
     selectedProjectId ?? undefined,
   );
+  const { data: milestones = [] } = useMilestones(selectedProjectId ?? undefined);
 
   const assigneeCandidates = useMemo<AssigneeCandidate[]>(() => {
     if (selectedProjectId) {
@@ -177,6 +181,7 @@ export function TaskFormDialog({
     onChange: (value: string) => void,
   ) => {
     onChange(nextValue);
+    form.setValue("milestone_id", STANDALONE_VALUE);
     const nextProjectId = emptyToNull(nextValue);
     if (!nextProjectId && !isAdmin && employeeId) {
       form.setValue("assignee_ids", [employeeId]);
@@ -203,6 +208,7 @@ export function TaskFormDialog({
       title: values.title.trim(),
       description: emptyToNull(values.description),
       project_id: projectId,
+      milestone_id: projectId ? emptyToNull(values.milestone_id) : null,
       status: values.status,
       priority: values.priority,
       progress: values.progress,
@@ -319,6 +325,37 @@ export function TaskFormDialog({
                 </FormItem>
               )}
             />
+
+            {selectedProjectId && milestones.length > 0 && (
+              <FormField
+                control={form.control}
+                name="milestone_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Milestone (optional)</FormLabel>
+                    <Select
+                      value={field.value || STANDALONE_VALUE}
+                      onValueChange={field.onChange}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select milestone" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value={STANDALONE_VALUE}>No milestone</SelectItem>
+                        {milestones.map((milestone) => (
+                          <SelectItem key={milestone.id} value={milestone.id}>
+                            {milestone.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField

@@ -10,7 +10,6 @@ import {
   FolderKanban,
   LayoutGrid,
   List,
-  Milestone,
   Pencil,
   Plus,
   Trash2,
@@ -18,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useActivityLog } from "@/hooks/useActivityLog";
 import {
   useArchiveProject,
   useDeleteProject,
@@ -26,8 +26,10 @@ import {
 import { useProjectMembers } from "@/hooks/useProjectMembers";
 import { useTasks } from "@/hooks/useTasks";
 import type { TaskWithDetails } from "@/hooks/useTasks";
+import { ActivityFeed } from "@/components/ActivityFeed";
 import { ProjectFormDialog } from "@/components/projects/ProjectFormDialog";
 import { ManageMembersDialog } from "@/components/projects/ManageMembersDialog";
+import { MilestonesTab } from "@/components/projects/MilestonesTab";
 import { KanbanBoard } from "@/components/tasks/KanbanBoard";
 import { TaskTableView } from "@/components/tasks/TaskTableView";
 import { TaskFormDialog } from "@/components/tasks/TaskFormDialog";
@@ -87,6 +89,12 @@ export default function ProjectDetailPage() {
     isError: tasksIsError,
     error: tasksError,
   } = useTasks(id ? { projectId: id } : undefined);
+  const {
+    data: projectActivity,
+    isLoading: activityLoading,
+    isError: activityIsError,
+    error: activityError,
+  } = useActivityLog({ projectId: id, limit: 30 });
   const archiveProject = useArchiveProject();
   const deleteProject = useDeleteProject();
 
@@ -327,6 +335,7 @@ export default function ProjectDetailPage() {
             Tasks ({projectTasks.length})
           </TabsTrigger>
           <TabsTrigger value="milestones">Milestones</TabsTrigger>
+          <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
 
         {/* Overview Tab */}
@@ -556,15 +565,30 @@ export default function ProjectDetailPage() {
         </TabsContent>
 
         <TabsContent value="milestones">
+          <MilestonesTab
+            projectId={project.id}
+            tasks={projectTasks}
+            canManage={canManageProject}
+          />
+        </TabsContent>
+
+        <TabsContent value="activity">
           <Card>
             <CardHeader>
-              <CardTitle className="font-display text-lg flex items-center gap-2">
-                <Milestone className="h-5 w-5 text-muted-foreground" /> Milestones &amp; Activity
-              </CardTitle>
+              <CardTitle className="font-display text-lg">Project Activity</CardTitle>
               <CardDescription>
-                Project milestones and chronological activity history will appear here in Milestone 07.
+                Chronological history of updates, tasks, assignees, and milestones.
               </CardDescription>
             </CardHeader>
+            <CardContent>
+              <ActivityFeed
+                items={projectActivity}
+                isLoading={activityLoading}
+                isError={activityIsError}
+                error={activityError instanceof Error ? activityError : null}
+                emptyMessage="No activity recorded for this project yet."
+              />
+            </CardContent>
           </Card>
         </TabsContent>
       </Tabs>

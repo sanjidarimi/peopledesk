@@ -41,6 +41,7 @@ export const taskFormSchema = z
       .optional()
       .nullable(),
     project_id: optionalUuid,
+    milestone_id: optionalUuid,
     status: taskStatusSchema.default("todo"),
     priority: priorityLevelSchema.default("medium"),
     progress: z.coerce

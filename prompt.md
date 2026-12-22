@@ -4,8 +4,8 @@ Implement the following GitHub issue in my existing PeopleDesk project.
 
 ### Issue Details
 
-- **Issue Name:** [M6-07],[M6-08],[M6-09]
-- **Related File Paths:** [docs/issues/m6-issues.md]
+- **Issue Name:** [M7-07],[M7-08],[M7-09]
+- **Related File Paths:** [docs/issues/m7-issues.md]
 
 ### Instructions
 

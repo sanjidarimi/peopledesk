@@ -3,7 +3,6 @@ import {
   CalendarCheck,
   UserX,
   CalendarDays,
-  Activity,
   FolderKanban,
   ListTodo,
   AlertTriangle,
@@ -15,6 +14,7 @@ import { useActivityLog } from "@/hooks/useActivityLog";
 import { useProjects } from "@/hooks/useProjects";
 import { useTasks } from "@/hooks/useTasks";
 import { isTaskOverdue } from "@/lib/tasks";
+import { ActivityFeed } from "@/components/ActivityFeed";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 
@@ -23,7 +23,12 @@ export default function DashboardPage() {
   const { data: employees, isLoading: empLoading } = useEmployees();
   const { data: attendance, isLoading: attLoading } = useAttendance(today.getFullYear(), today.getMonth());
   const { data: events } = useEvents();
-  const { data: activities } = useActivityLog(5);
+  const {
+    data: activities,
+    isLoading: activitiesLoading,
+    isError: activitiesIsError,
+    error: activitiesError,
+  } = useActivityLog(5);
   const { data: projects, isLoading: projectsLoading } = useProjects();
   const { data: tasks, isLoading: tasksLoading } = useTasks();
 
@@ -101,26 +106,13 @@ export default function DashboardPage() {
         {/* Recent Activity */}
         <div className="stat-card">
           <h2 className="font-display text-lg font-semibold mb-4">Recent Activity</h2>
-          {!activities || activities.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No recent activity</p>
-          ) : (
-            <div className="space-y-3">
-              {activities.map((activity) => (
-                <div key={activity.id} className="flex items-start gap-3 rounded-lg bg-muted/50 p-3">
-                  <Activity className="h-4 w-4 text-muted-foreground mt-0.5" />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm">{activity.action}</p>
-                    {activity.details && (
-                      <p className="text-xs text-muted-foreground truncate">{activity.details}</p>
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      {format(new Date(activity.created_at), "MMM d, HH:mm")}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          <ActivityFeed
+            items={activities}
+            isLoading={activitiesLoading}
+            isError={activitiesIsError}
+            error={activitiesError instanceof Error ? activitiesError : null}
+            emptyMessage="No recent activity"
+          />
         </div>
       </div>
     </div>
