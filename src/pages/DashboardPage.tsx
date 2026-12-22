@@ -1,8 +1,9 @@
-import { Users, CalendarCheck, UserX, CalendarDays, Activity } from "lucide-react";
+import { Users, CalendarCheck, UserX, CalendarDays, Activity, FolderKanban } from "lucide-react";
 import { useEmployees } from "@/hooks/useEmployees";
 import { useAttendance } from "@/hooks/useAttendance";
 import { useEvents } from "@/hooks/useEvents";
 import { useActivityLog } from "@/hooks/useActivityLog";
+import { useProjects } from "@/hooks/useProjects";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 
@@ -12,6 +13,9 @@ export default function DashboardPage() {
   const { data: attendance, isLoading: attLoading } = useAttendance(today.getFullYear(), today.getMonth());
   const { data: events } = useEvents();
   const { data: activities } = useActivityLog(5);
+  const { data: projects, isLoading: projectsLoading } = useProjects();
+
+  const activeProjectsCount = projects?.filter((p) => p.status === "active").length ?? 0;
 
   const todayStr = format(today, "yyyy-MM-dd");
   const todayAttendance = attendance?.filter((a) => a.date === todayStr) || [];
@@ -24,7 +28,8 @@ export default function DashboardPage() {
     { label: "Total Employees", value: employees?.length ?? 0, icon: Users, color: "text-primary" },
     { label: "Present Today", value: presentCount, icon: CalendarCheck, color: "text-success" },
     { label: "Absent Today", value: absentCount, icon: UserX, color: "text-destructive" },
-    { label: "Upcoming Events", value: upcomingEvents.length, icon: CalendarDays, color: "text-info" },
+    { label: "Active Projects", value: activeProjectsCount, icon: FolderKanban, color: "text-info" },
+    { label: "Upcoming Events", value: upcomingEvents.length, icon: CalendarDays, color: "text-warning" },
   ];
 
   return (
@@ -34,10 +39,10 @@ export default function DashboardPage() {
         <p className="text-muted-foreground mt-1">Welcome back! Here's your overview.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map((stat) => (
           <div key={stat.label} className="stat-card">
-            {empLoading || attLoading ? (
+            {empLoading || attLoading || projectsLoading ? (
               <Skeleton className="h-16 w-full" />
             ) : (
               <div className="flex items-center gap-4">

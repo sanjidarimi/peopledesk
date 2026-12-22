@@ -15,8 +15,12 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { useMyAttendance } from "@/hooks/useAttendance";
 import { useMyEmployeeRecord } from "@/hooks/useEmployees";
+import { useProjects } from "@/hooks/useProjects";
+import { PROJECT_STATUS_LABELS, PROJECT_STATUS_VARIANTS } from "@/lib/projects";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function EmployeeDashboardPage() {
@@ -27,6 +31,7 @@ export default function EmployeeDashboardPage() {
     today.getFullYear(),
     today.getMonth(),
   );
+  const { data: assignedProjects, isLoading: projectsLoading } = useProjects();
 
   const counts = useMemo(() => {
     let present = 0;
@@ -133,17 +138,57 @@ export default function EmployeeDashboardPage() {
         </Card>
       </div>
 
-      {/* Upcoming Modules Placeholders */}
+      {/* Projects & Tasks */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader>
-            <CardTitle className="font-display text-lg flex items-center gap-2">
-              <FolderKanban className="h-5 w-5 text-muted-foreground" /> Assigned Projects
-            </CardTitle>
-            <CardDescription>
-              Projects you are participating in will appear here once Project Management (M03) is enabled.
-            </CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+            <div>
+              <CardTitle className="font-display text-lg flex items-center gap-2">
+                <FolderKanban className="h-5 w-5 text-primary" /> Assigned Projects
+              </CardTitle>
+              <CardDescription>Projects you are participating in</CardDescription>
+            </div>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/projects">
+                View All <ArrowRight className="ml-1 h-3.5 w-3.5" />
+              </Link>
+            </Button>
           </CardHeader>
+          <CardContent className="space-y-3">
+            {projectsLoading ? (
+              <div className="space-y-2">
+                <Skeleton className="h-14 w-full" />
+                <Skeleton className="h-14 w-full" />
+              </div>
+            ) : !assignedProjects || assignedProjects.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No projects assigned to you yet.
+              </p>
+            ) : (
+              assignedProjects.slice(0, 5).map((project) => (
+                <Link
+                  key={project.id}
+                  to={`/projects/${project.id}`}
+                  className="block rounded-lg border p-3 hover:bg-muted/40 transition-colors space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-sm truncate">
+                      {project.name}
+                    </span>
+                    <Badge variant={PROJECT_STATUS_VARIANTS[project.status]}>
+                      {PROJECT_STATUS_LABELS[project.status]}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Progress value={project.progress} className="h-1.5 flex-1" />
+                    <span className="text-xs text-muted-foreground w-8 text-right">
+                      {project.progress}%
+                    </span>
+                  </div>
+                </Link>
+              ))
+            )}
+          </CardContent>
         </Card>
 
         <Card>

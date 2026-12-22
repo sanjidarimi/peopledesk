@@ -142,6 +142,99 @@ export type Database = {
         }
         Relationships: []
       }
+      project_members: {
+        Row: {
+          added_by: string | null
+          employee_id: string
+          id: string
+          joined_at: string
+          member_role: Database["public"]["Enums"]["project_member_role"]
+          project_id: string
+        }
+        Insert: {
+          added_by?: string | null
+          employee_id: string
+          id?: string
+          joined_at?: string
+          member_role?: Database["public"]["Enums"]["project_member_role"]
+          project_id: string
+        }
+        Update: {
+          added_by?: string | null
+          employee_id?: string
+          id?: string
+          joined_at?: string
+          member_role?: Database["public"]["Enums"]["project_member_role"]
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_members_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_members_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          code: string | null
+          cover_image_url: string | null
+          created_at: string
+          created_by: string | null
+          deadline: string | null
+          description: string | null
+          id: string
+          is_archived: boolean
+          name: string
+          priority: Database["public"]["Enums"]["priority_level"]
+          progress: number
+          start_date: string | null
+          status: Database["public"]["Enums"]["project_status"]
+          updated_at: string
+        }
+        Insert: {
+          code?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          deadline?: string | null
+          description?: string | null
+          id?: string
+          is_archived?: boolean
+          name: string
+          priority?: Database["public"]["Enums"]["priority_level"]
+          progress?: number
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
+          updated_at?: string
+        }
+        Update: {
+          code?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          deadline?: string | null
+          description?: string | null
+          id?: string
+          is_archived?: boolean
+          name?: string
+          priority?: Database["public"]["Enums"]["priority_level"]
+          progress?: number
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -242,6 +335,14 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      is_project_manager: {
+        Args: { p_project_id: string }
+        Returns: boolean
+      }
+      is_project_member: {
+        Args: { p_project_id: string }
+        Returns: boolean
+      }
       update_my_profile: {
         Args: {
           p_address?: string | null
@@ -267,6 +368,14 @@ export type Database = {
         | "inactive"
         | "terminated"
       employee_type: "internship" | "part-time" | "full-time"
+      priority_level: "low" | "medium" | "high" | "urgent"
+      project_member_role: "manager" | "member"
+      project_status:
+        | "planning"
+        | "active"
+        | "on_hold"
+        | "completed"
+        | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -404,6 +513,15 @@ export const Constants = {
         "terminated",
       ],
       employee_type: ["internship", "part-time", "full-time"],
+      priority_level: ["low", "medium", "high", "urgent"],
+      project_member_role: ["manager", "member"],
+      project_status: [
+        "planning",
+        "active",
+        "on_hold",
+        "completed",
+        "cancelled",
+      ],
     },
   },
 } as const

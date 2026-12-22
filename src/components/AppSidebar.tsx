@@ -10,6 +10,7 @@ import {
   LogOut,
   UserCircle,
   BookUser,
+  FolderKanban,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,7 @@ const adminMenuItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Employees", url: "/employees", icon: Users },
   { title: "Directory", url: "/directory", icon: BookUser },
+  { title: "Projects", url: "/projects", icon: FolderKanban },
   { title: "Attendance", url: "/attendance", icon: CalendarCheck },
   { title: "Offer Letters", url: "/offer-letters", icon: FileText },
   { title: "Events / Emails", url: "/events", icon: Mail },
@@ -42,6 +44,7 @@ const adminMenuItems = [
 
 const employeeMenuItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Projects", url: "/projects", icon: FolderKanban },
   { title: "Directory", url: "/directory", icon: BookUser },
   { title: "My Attendance", url: "/my-attendance", icon: CalendarCheck },
   { title: "My Profile", url: "/my-profile", icon: UserCircle },

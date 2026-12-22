@@ -52,16 +52,17 @@ flowchart LR
 - **Priority:** P0 | **Complexity:** Medium | **Depends On:** M01
 - **Summary:** Create the relational schema for internal Project Management and contextual Project Manager / Member assignments without introducing extra account roles.
 - **Tasks:**
-  - [ ] Create migration `supabase/migrations/20260307000003_projects_and_members.sql`.
-  - [ ] Create enums:
+  - [x] Create migration `supabase/migrations/20260307000003_projects_and_members.sql`.
+  - [x] Create enums:
     - `public.project_status AS ENUM ('planning', 'active', 'on_hold', 'completed', 'cancelled')`
     - `public.priority_level AS ENUM ('low', 'medium', 'high', 'urgent')`
     - `public.project_member_role AS ENUM ('manager', 'member')`
-  - [ ] Create `public.projects` (`id PK`, `name NOT NULL`, `code UNIQUE`, `description`, `cover_image_url`, `status DEFAULT 'planning'`, `priority DEFAULT 'medium'`, `start_date`, `deadline`, `progress SMALLINT DEFAULT 0 CHECK (progress BETWEEN 0 AND 100)`, `is_archived BOOLEAN DEFAULT false`, `created_by REFERENCES auth.users(id) ON DELETE SET NULL`, `created_at`, `updated_at`).
-  - [ ] Add constraint `CHECK (deadline IS NULL OR start_date IS NULL OR deadline >= start_date)`.
-  - [ ] Create `public.project_members` (`id PK`, `project_id REFERENCES projects(id) ON DELETE CASCADE`, `employee_id REFERENCES employees(id) ON DELETE CASCADE`, `member_role project_member_role DEFAULT 'member'`, `added_by REFERENCES auth.users(id) ON DELETE SET NULL`, `joined_at`, `UNIQUE(project_id, employee_id)`).
-  - [ ] Add indexes: `idx_projects_status`, `idx_projects_priority`, `idx_projects_deadline`, `idx_projects_archived`, `idx_project_members_project`, `idx_project_members_employee`.
-  - [ ] Attach `update_updated_at_column()` trigger to `public.projects`.
+  - [x] Create `public.projects` (`id PK`, `name NOT NULL`, `code UNIQUE`, `description`, `cover_image_url`, `status DEFAULT 'planning'`, `priority DEFAULT 'medium'`, `start_date`, `deadline`, `progress SMALLINT DEFAULT 0 CHECK (progress BETWEEN 0 AND 100)`, `is_archived BOOLEAN DEFAULT false`, `created_by REFERENCES auth.users(id) ON DELETE SET NULL`, `created_at`, `updated_at`).
+  - [x] Add constraint `CHECK (deadline IS NULL OR start_date IS NULL OR deadline >= start_date)`.
+  - [x] Create `public.project_members` (`id PK`, `project_id REFERENCES projects(id) ON DELETE CASCADE`, `employee_id REFERENCES employees(id) ON DELETE CASCADE`, `member_role project_member_role DEFAULT 'member'`, `added_by REFERENCES auth.users(id) ON DELETE SET NULL`, `joined_at`, `UNIQUE(project_id, employee_id)`).
+  - [x] Add indexes: `idx_projects_status`, `idx_projects_priority`, `idx_projects_deadline`, `idx_projects_archived`, `idx_project_members_project`, `idx_project_members_employee`.
+  - [x] Attach `update_updated_at_column()` trigger to `public.projects`.
+  - *Note: Migration SQL is complete; live DB apply pending (no Supabase CLI / live DB connection in this environment).*
 - **Relevant Files:** `supabase/migrations/20260307000003_projects_and_members.sql`, `docs/database-design.md`
 - **Acceptance Criteria:**
   - Migration applies cleanly without errors.
@@ -74,18 +75,19 @@ flowchart LR
 - **Priority:** P0 | **Complexity:** High | **Depends On:** M3-01
 - **Summary:** Enforce strict membership-based visibility and contextual Project Manager permissions directly in PostgreSQL.
 - **Tasks:**
-  - [ ] Create `STABLE SECURITY DEFINER SET search_path = public` helper functions:
+  - [x] Create `STABLE SECURITY DEFINER SET search_path = public` helper functions:
     - `is_project_member(p_project_id UUID) RETURNS BOOLEAN` (`is_admin()` OR exists in `project_members` for `current_employee_id()`).
     - `is_project_manager(p_project_id UUID) RETURNS BOOLEAN` (`is_admin()` OR exists in `project_members` with `member_role = 'manager'` for `current_employee_id()`).
-  - [ ] Enable RLS on `public.projects`:
+  - [x] Enable RLS on `public.projects`:
     - `SELECT`: `public.is_project_member(id)`.
     - `INSERT`: `public.is_admin()`.
     - `UPDATE`: `public.is_project_manager(id)` — plus a `BEFORE UPDATE` trigger preventing non-admin managers from toggling `is_archived` or altering `created_by`.
     - `DELETE`: `public.is_admin()`.
-  - [ ] Enable RLS on `public.project_members`:
+  - [x] Enable RLS on `public.project_members`:
     - `SELECT`: `public.is_project_member(project_id)`.
     - `INSERT` / `DELETE`: `public.is_admin()` OR (`public.is_project_manager(project_id)` AND `member_role = 'member'`).
     - `UPDATE`: `public.is_admin()` only (only admins can promote/demote `'manager'`).
+  - *Note: Migration SQL is complete; live DB apply & runtime RLS verification pending.*
 - **Relevant Files:** `supabase/migrations/20260307000003_projects_and_members.sql`, `docs/role-permissions.md`
 - **Acceptance Criteria:**
   - Non-member employee sees 0 rows in `projects` and `project_members`.
@@ -99,8 +101,8 @@ flowchart LR
 - **Priority:** P0 | **Complexity:** Low | **Depends On:** M3-01
 - **Summary:** Define reusable `zod` validation schemas and label/badge style maps for project statuses and priorities.
 - **Tasks:**
-  - [ ] Create `src/lib/validation/project.ts` with `projectFormSchema` (required `name`, optional `code`, `description`, valid optional `cover_image_url`, `status`, `priority`, optional `start_date`/`deadline` with refinement `deadline >= start_date`, `progress` 0–100).
-  - [ ] Create `src/lib/projects.ts` with display label and Tailwind badge variant maps for `project_status` and `priority_level`.
+  - [x] Create `src/lib/validation/project.ts` with `projectFormSchema` (required `name`, optional `code`, `description`, valid optional `cover_image_url`, `status`, `priority`, optional `start_date`/`deadline` with refinement `deadline >= start_date`, `progress` 0–100).
+  - [x] Create `src/lib/projects.ts` with display label and Tailwind badge variant maps for `project_status` and `priority_level`.
 - **Relevant Files:** `src/lib/validation/project.ts`, `src/lib/projects.ts`
 - **Acceptance Criteria:**
   - Schema rejects empty names, invalid cover URLs, and `deadline` earlier than `start_date`.
@@ -112,19 +114,19 @@ flowchart LR
 - **Priority:** P0 | **Complexity:** Medium | **Depends On:** M3-01, M3-02
 - **Summary:** Create typed React Query hooks for listing, filtering, creating, updating, archiving, deleting projects, and managing project member rosters.
 - **Tasks:**
-  - [ ] Create `src/hooks/useProjects.ts`:
+  - [x] Create `src/hooks/useProjects.ts`:
     - `useProjects(filters?)` (supports optional `includeArchived`)
     - `useProject(projectId)`
     - `useCreateProject()`
     - `useUpdateProject()`
     - `useArchiveProject()` (admin toggle `is_archived`)
     - `useDeleteProject()`
-  - [ ] Create `src/hooks/useProjectMembers.ts`:
+  - [x] Create `src/hooks/useProjectMembers.ts`:
     - `useProjectMembers(projectId)` (joins `employee_directory` so non-admins never touch `salary`)
     - `useAddProjectMember()`
     - `useUpdateProjectMemberRole()` (admin only)
     - `useRemoveProjectMember()`
-  - [ ] Show clear `sonner` toast messages on success/error and invalidate relevant query keys.
+  - [x] Show clear `sonner` toast messages on success/error and invalidate relevant query keys.
 - **Relevant Files:** `src/hooks/useProjects.ts`, `src/hooks/useProjectMembers.ts`
 - **Acceptance Criteria:**
   - All mutations invalidate `["projects"]`, `["project", id]`, and `["project-members", id]` appropriately.
@@ -137,8 +139,8 @@ flowchart LR
 - **Priority:** P0 | **Complexity:** Medium | **Depends On:** M3-03, M3-04
 - **Summary:** Build the create/edit modal dialog and visual project card component used across `ProjectsPage` and dashboards.
 - **Tasks:**
-  - [ ] Create `src/components/projects/ProjectFormDialog.tsx` using `react-hook-form` + `zodResolver(projectFormSchema)` supporting both Create and Edit modes.
-  - [ ] Create `src/components/projects/ProjectCard.tsx` displaying cover image (or gradient fallback), project code, name, status & priority badges, progress bar (`Progress` component), deadline with overdue warning, and link to `/projects/:id`.
+  - [x] Create `src/components/projects/ProjectFormDialog.tsx` using `react-hook-form` + `zodResolver(projectFormSchema)` supporting both Create and Edit modes.
+  - [x] Create `src/components/projects/ProjectCard.tsx` displaying cover image (or gradient fallback), project code, name, status & priority badges, progress bar (`Progress` component), deadline with overdue warning, and link to `/projects/:id`.
 - **Relevant Files:** `src/components/projects/ProjectFormDialog.tsx`, `src/components/projects/ProjectCard.tsx`
 - **Acceptance Criteria:**
   - Form displays inline validation errors and disables submit while pending.
@@ -151,10 +153,10 @@ flowchart LR
 - **Priority:** P0 | **Complexity:** Medium | **Depends On:** M3-04, M3-05
 - **Summary:** Deliver the main `/projects` page supporting grid and table views, filtering, searching, sorting, and admin-only creation.
 - **Tasks:**
-  - [ ] Create `src/pages/ProjectsPage.tsx`.
-  - [ ] Add search input (name, code, description), Status filter, Priority filter, Sort select (newest, deadline, name, progress), Grid/Table view toggle, and Admin-only "Show Archived" switch.
-  - [ ] Show "New Project" button only for `isAdmin`.
-  - [ ] Include loading skeletons, empty state (different copy for Admin vs Employee with no assigned projects), and query error state.
+  - [x] Create `src/pages/ProjectsPage.tsx`.
+  - [x] Add search input (name, code, description), Status filter, Priority filter, Sort select (newest, deadline, name, progress), Grid/Table view toggle, and Admin-only "Show Archived" switch.
+  - [x] Show "New Project" button only for `isAdmin`.
+  - [x] Include loading skeletons, empty state (different copy for Admin vs Employee with no assigned projects), and query error state.
 - **Relevant Files:** `src/pages/ProjectsPage.tsx`, `src/components/projects/ProjectCard.tsx`, `src/components/projects/ProjectFormDialog.tsx`
 - **Acceptance Criteria:**
   - Admin sees all projects (and archived toggle); Employee sees only assigned projects.
@@ -167,11 +169,11 @@ flowchart LR
 - **Priority:** P0 | **Complexity:** Medium | **Depends On:** M3-04
 - **Summary:** Provide a clean dialog to add/remove employees from a project and designate Project Managers (admin-only promotion/demotion).
 - **Tasks:**
-  - [ ] Create `src/components/projects/ManageMembersDialog.tsx`.
-  - [ ] List current project members with avatar, name, role, and `Manager` / `Member` badge.
-  - [ ] Add searchable dropdown of employees from `useEmployeeDirectory()` not already in the project.
-  - [ ] Allow `admin` to add/remove any member and promote/demote `manager` ↔ `member`.
-  - [ ] Allow project `manager` (non-admin) to add/remove regular `member` rows only (hide role-change control for `manager` rows).
+  - [x] Create `src/components/projects/ManageMembersDialog.tsx`.
+  - [x] List current project members with avatar, name, role, and `Manager` / `Member` badge.
+  - [x] Add searchable dropdown of employees from `useEmployeeDirectory()` not already in the project.
+  - [x] Allow `admin` to add/remove any member and promote/demote `manager` ↔ `member`.
+  - [x] Allow project `manager` (non-admin) to add/remove regular `member` rows only (hide role-change control for `manager` rows).
 - **Relevant Files:** `src/components/projects/ManageMembersDialog.tsx`, `src/hooks/useProjectMembers.ts`
 - **Acceptance Criteria:**
   - Duplicate members cannot be added.
@@ -184,12 +186,12 @@ flowchart LR
 - **Priority:** P0 | **Complexity:** Medium | **Depends On:** M3-05, M3-07
 - **Summary:** Build the `/projects/:id` detail view with project header, progress bar, Overview tab, Members tab, and placeholder Tabs ready for Tasks (M06) and Milestones/Activity (M07).
 - **Tasks:**
-  - [ ] Create `src/pages/ProjectDetailPage.tsx`.
-  - [ ] Determine `canManageProject = isAdmin || currentUserMemberRole === 'manager'`.
-  - [ ] Header: cover banner, name, code, status/priority badges, Edit button (if `canManageProject`), Archive/Restore & Delete confirmation dialogs (if `isAdmin`).
-  - [ ] **Overview tab:** description, start date, deadline, progress bar, manager highlight, quick member count.
-  - [ ] **Members tab:** roster table/cards + "Manage Members" button (if `canManageProject`).
-  - [ ] Handle unauthorized / missing project cleanly (friendly "Project not found or access denied" state with link back to `/projects`).
+  - [x] Create `src/pages/ProjectDetailPage.tsx`.
+  - [x] Determine `canManageProject = isAdmin || currentUserMemberRole === 'manager'`.
+  - [x] Header: cover banner, name, code, status/priority badges, Edit button (if `canManageProject`), Archive/Restore & Delete confirmation dialogs (if `isAdmin`).
+  - [x] **Overview tab:** description, start date, deadline, progress bar, manager highlight, quick member count.
+  - [x] **Members tab:** roster table/cards + "Manage Members" button (if `canManageProject`).
+  - [x] Handle unauthorized / missing project cleanly (friendly "Project not found or access denied" state with link back to `/projects`).
 - **Relevant Files:** `src/pages/ProjectDetailPage.tsx`, `src/components/projects/ProjectFormDialog.tsx`, `src/components/projects/ManageMembersDialog.tsx`
 - **Acceptance Criteria:**
   - Admin sees Edit, Archive, Delete, and Manage Members.
@@ -204,10 +206,10 @@ flowchart LR
 - **Priority:** P0 | **Complexity:** Low | **Depends On:** M3-06, M3-08
 - **Summary:** Register project routes in the application router, expose them in both Admin and Employee sidebars, and show real active/assigned project counts on the dashboards.
 - **Tasks:**
-  - [ ] Add `/projects` and `/projects/:id` routes to `src/App.tsx` (accessible to both `admin` and `employee`, data scoped by RLS).
-  - [ ] Add "Projects" link (`FolderKanban` icon) to both Admin and Employee navigation sections in `src/components/AppSidebar.tsx`.
-  - [ ] Update `src/pages/DashboardPage.tsx` (Admin) to include an Active Projects KPI card.
-  - [ ] Update `src/pages/employee/EmployeeDashboardPage.tsx` (if M02 is done) to list the employee's assigned projects instead of the placeholder card.
+  - [x] Add `/projects` and `/projects/:id` routes to `src/App.tsx` (accessible to both `admin` and `employee`, data scoped by RLS).
+  - [x] Add "Projects" link (`FolderKanban` icon) to both Admin and Employee navigation sections in `src/components/AppSidebar.tsx`.
+  - [x] Update `src/pages/DashboardPage.tsx` (Admin) to include an Active Projects KPI card.
+  - [x] Update `src/pages/employee/EmployeeDashboardPage.tsx` (if M02 is done) to list the employee's assigned projects instead of the placeholder card.
 - **Relevant Files:** `src/App.tsx`, `src/components/AppSidebar.tsx`, `src/pages/DashboardPage.tsx`, `src/pages/employee/EmployeeDashboardPage.tsx`
 - **Acceptance Criteria:**
   - Both Admins and Employees can navigate to `/projects` and open authorized `/projects/:id` pages.
@@ -220,10 +222,10 @@ flowchart LR
 - **Priority:** P0 | **Complexity:** Medium | **Depends On:** M3-01 – M3-09
 - **Summary:** Sync generated database types, test project validation schemas, verify production build, and run through the M03 RLS permission matrix with Admin, Project Manager, Member, and Non-Member identities.
 - **Tasks:**
-  - [ ] Regenerate `src/integrations/supabase/types.ts` to include `projects`, `project_members`, new enums, and helper RPC signatures.
-  - [ ] Add `src/lib/validation/project.test.ts` testing `projectFormSchema`.
-  - [ ] Verify `npm run lint`, `npm run test`, and `npm run build` pass cleanly.
-  - [ ] Verify M03 acceptance criteria with test accounts:
+  - [x] Sync `src/integrations/supabase/types.ts` to include `projects`, `project_members`, new enums, and helper RPC signatures *(completed in `M3-04`)*.
+  - [x] Add `src/lib/validation/project.test.ts` testing `projectFormSchema` and `isProjectOverdue`.
+  - [x] Verify `npm run test`, `npx tsc --noEmit`, and `npm run build` pass cleanly.
+  - [ ] Verify M03 acceptance criteria with test accounts *(pending live Supabase migration apply)*:
     - [ ] Admin creates project, assigns Employee A as Manager and Employee B as Member.
     - [ ] Employee C (non-member) sees 0 projects and cannot view `/projects/:id`.
     - [ ] Employee A can edit metadata and add/remove regular members, but cannot archive/delete the project or promote managers.

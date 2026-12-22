@@ -13,6 +13,8 @@ import EmployeeDashboardPage from "./pages/employee/EmployeeDashboardPage";
 import MyProfilePage from "./pages/employee/MyProfilePage";
 import MyAttendancePage from "./pages/employee/MyAttendancePage";
 import DirectoryPage from "./pages/DirectoryPage";
+import ProjectsPage from "./pages/ProjectsPage";
+import ProjectDetailPage from "./pages/ProjectDetailPage";
 import EmployeesPage from "./pages/EmployeesPage";
 import AttendancePage from "./pages/AttendancePage";
 import OfferLettersPage from "./pages/OfferLettersPage";
@@ -73,6 +75,22 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <DirectoryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/projects"
+          element={
+            <ProtectedRoute>
+              <ProjectsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/projects/:id"
+          element={
+            <ProtectedRoute>
+              <ProjectDetailPage />
             </ProtectedRoute>
           }
         />
