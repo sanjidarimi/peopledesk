@@ -1,42 +1,34 @@
-Act as a Senior Full-Stack Developer.
+Act as a Senior Technical Project Manager.
 
-Implement the following GitHub issue in my existing PeopleDesk project.
+Convert my existing `docs/milestone2.md` into well-structured GitHub Milestones and Issues.
 
-### Issue Details
+### Requirements
 
-- **Issue Name:** [M10-07]
-- **Related File Paths:** [docs/issues/m10-issues.md]
+1. Read `docs/milestone2.md` and `completed.md` carefully.
+2. Create one GitHub Milestone for each roadmap milestone (M01–M10).
+3. Break each milestone's detailed development tasks into small, independently manageable GitHub Issues.
+4. Every issue must include:
+   - Clear, actionable title with milestone ID (e.g. `[M02-01] Create Project Database Schema`).
+   - Objective and detailed task description.
+   - Relevant file paths.
+   - Implementation scope and expected behavior.
+   - Acceptance criteria as checkboxes.
+   - Dependencies on other issues, if applicable.
+5. Apply appropriate labels:
+   - Priority: `priority:P0`, `priority:P1`, `priority:P2`, `priority:P3`
+   - Type: `type:frontend`, `type:backend`, `type:database`, `type:security`, `type:testing`
+6. Check `completed.md` to avoid creating duplicate issues for already completed work. Only create issues for incomplete or remaining tasks.
+7. Preserve the original milestone dependencies, priorities, and roadmap scope.
+8. Do not invent features, file paths, or requirements.
+9. Keep issues focused and small enough to be implemented and reviewed independently.
+10. Use the GitHub CLI (`gh`) to create milestones, labels, and issues in the connected repository.
 
-### Instructions
+### Important
 
-1. First, inspect the existing codebase and understand the current architecture.
-2. Read the relevant project documentation in `docs/` and `completed.md`.
-3. Review the specified file paths before making changes.
-4. Implement all requirements described in the GitHub issue.
-5. Follow the existing React, TypeScript, Supabase, Tailwind CSS, shadcn/ui, and TanStack React Query architecture.
-6. Implement frontend, database migrations, Supabase operations, and RLS policies wherever required.
-7. Ensure proper validation, error handling, loading states, and responsive UI.
-8. Do not duplicate existing functionality or introduce unnecessary dependencies.
-9. Follow existing coding conventions and avoid TypeScript `any`.
-10. Test the implementation and fix any related errors.
+- Verify the repository before creating anything.
+- Avoid duplicate milestones, labels, and issues.
+- Link each issue to its corresponding GitHub Milestone.
+- Do not modify application source code.
+- After completion, provide a summary of created milestones, issues, skipped completed tasks, and any errors.
 
-### Documentation
-
-After successful implementation:
-
-- Update `completed.md` with the newly completed functionality.
-- Update relevant project documentation if necessary.
-- List all created and modified file paths.
-
-### Final Report
-
-Provide:
-
-- What was implemented
-- Files created
-- Files modified
-- Database changes
-- Tests performed and results
-- Any remaining issues or blockers
-
-**Important:** Implement only the specified GitHub issue. Do not start other issues or unrelated features. Do not mark anything completed unless it has been implemented and verified.
+Start by auditing the existing roadmap and completion status, then create the GitHub project structure.
