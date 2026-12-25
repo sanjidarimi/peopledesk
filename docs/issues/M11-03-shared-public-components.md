@@ -45,10 +45,10 @@ Build a clean set of modular public components under `src/components/public/` so
 
 ## Acceptance Criteria
 
-- [ ] All eight shared components created under `src/components/public/`.
-- [ ] Existing shadcn/ui components, `useTheme`, Lucide React icons, and CSS variables are reused.
-- [ ] `PublicNavbar` includes Login and Get Started links plus theme toggle.
-- [ ] `MobileNavigation` works cleanly on mobile and tablet viewports.
-- [ ] All interactive elements are keyboard-accessible.
-- [ ] Light and Dark themes render consistently across every component.
-- [ ] No TypeScript `any` or unnecessary new dependencies introduced.
+- [x] All eight shared components created under `src/components/public/`.
+- [x] Existing shadcn/ui components, `useTheme`, Lucide React icons, and CSS variables are reused.
+- [x] `PublicNavbar` includes Login and Get Started links plus theme toggle.
+- [x] `MobileNavigation` works cleanly on mobile and tablet viewports.
+- [x] All interactive elements are keyboard-accessible.
+- [x] Light and Dark themes render consistently across every component.
+- [x] No TypeScript `any` or unnecessary new dependencies introduced.

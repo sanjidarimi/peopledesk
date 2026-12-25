@@ -39,9 +39,9 @@ Review how the app currently gates unauthenticated users in `src/App.tsx` (curre
 
 ## Acceptance Criteria
 
-- [ ] Complete project structure, auth context, `ProtectedRoute`, layouts, and theme system reviewed.
-- [ ] Current Admin (`DashboardPage`) and Employee (`EmployeeDashboardPage`) root-route behavior documented.
-- [ ] Existing route conflicts (including adding `/login` and public `/`) identified.
-- [ ] List of reusable components, icons (`lucide-react`), and theme tokens prepared.
-- [ ] Potential RBAC/deep-link regressions identified and documented.
-- [ ] Verified feature inventory cross-checked against `docs/completed.md`.
+- [x] Complete project structure, auth context, `ProtectedRoute`, layouts, and theme system reviewed.
+- [x] Current Admin (`DashboardPage`) and Employee (`EmployeeDashboardPage`) root-route behavior documented.
+- [x] Existing route conflicts (including adding `/login` and public `/`) identified.
+- [x] List of reusable components, icons (`lucide-react`), and theme tokens prepared.
+- [x] Potential RBAC/deep-link regressions identified and documented.
+- [x] Verified feature inventory cross-checked against `docs/completed.md`.

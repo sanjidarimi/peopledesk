@@ -18,7 +18,7 @@ export default function UnauthorizedPage() {
           </p>
         </div>
         <Button asChild variant="outline">
-          <Link to="/">
+          <Link to="/dashboard">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Dashboard
           </Link>

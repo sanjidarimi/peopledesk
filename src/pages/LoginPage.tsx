@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { getSafeRedirectPath } from "@/lib/routing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +17,8 @@ import { LogIn, Loader2, Mail, ArrowLeft } from "lucide-react";
 import logo from "@/assets/techzaa-logo.webp";
 
 export default function LoginPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [mode, setMode] = useState<"login" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,10 +32,12 @@ export default function LoginPage() {
     }
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
     if (error) {
       toast.error(error.message);
+      return;
     }
-    setLoading(false);
+    navigate(getSafeRedirectPath(location.state), { replace: true });
   };
 
   const handleResetRequest = async (e: React.FormEvent) => {
@@ -115,6 +121,15 @@ export default function LoginPage() {
                 )}
                 Sign In
               </Button>
+              <div className="pt-1 text-center">
+                <Link
+                  to="/"
+                  className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <ArrowLeft className="mr-1 h-3 w-3" />
+                  Back to Home
+                </Link>
+              </div>
             </form>
           ) : (
             <form onSubmit={handleResetRequest} className="space-y-4">

@@ -39,7 +39,7 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/techzaa-logo.webp";
 
 const adminMenuItems = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Employees", url: "/employees", icon: Users },
   { title: "Departments", url: "/departments", icon: Building2 },
   { title: "Directory", url: "/directory", icon: BookUser },
@@ -57,7 +57,7 @@ const adminMenuItems = [
 ];
 
 const employeeMenuItems = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Projects", url: "/projects", icon: FolderKanban },
   { title: "My Tasks", url: "/my-tasks", icon: CheckSquare },
   { title: "Directory", url: "/directory", icon: BookUser },

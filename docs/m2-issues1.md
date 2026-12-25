@@ -4,9 +4,9 @@ See [README.md](./README.md) for the full roadmap audit (`M01`–`M10`), label t
 
 ## Issues
 
-- [ ] [M11-01] Audit Existing Architecture, Auth & Routing Behavior — [M11-01-project-analysis-and-routing-audit.md](./M11-01-project-analysis-and-routing-audit.md) (`priority:P1`, `type:frontend`, `type:security`)
-- [ ] [M11-02] Implement Public Routing & Layout Foundation — [M11-02-public-routing-and-layout-foundation.md](./M11-02-public-routing-and-layout-foundation.md) (`priority:P1`, `type:frontend`, `type:security`)
-- [ ] [M11-03] Build Shared Public Website Components — [M11-03-shared-public-components.md](./M11-03-shared-public-components.md) (`priority:P1`, `type:frontend`)
+- [x] [M11-01] Audit Existing Architecture, Auth & Routing Behavior — [M11-01-project-analysis-and-routing-audit.md](./M11-01-project-analysis-and-routing-audit.md) (`priority:P1`, `type:frontend`, `type:security`)
+- [x] [M11-02] Implement Public Routing & Layout Foundation — [M11-02-public-routing-and-layout-foundation.md](./M11-02-public-routing-and-layout-foundation.md) (`priority:P1`, `type:frontend`, `type:security`)
+- [x] [M11-03] Build Shared Public Website Components — [M11-03-shared-public-components.md](./M11-03-shared-public-components.md) (`priority:P1`, `type:frontend`)
 - [ ] [M11-04] Build Public Home / SaaS Landing Page — [M11-04-home-landing-page.md](./M11-04-home-landing-page.md) (`priority:P1`, `type:frontend`)
 - [ ] [M11-05] Build About PeopleDesk Page — [M11-05-about-page.md](./M11-05-about-page.md) (`priority:P2`, `type:frontend`)
 - [ ] [M11-06] Build Features Overview Page — [M11-06-features-overview-page.md](./M11-06-features-overview-page.md) (`priority:P1`, `type:frontend`)

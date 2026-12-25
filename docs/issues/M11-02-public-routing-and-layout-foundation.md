@@ -39,10 +39,10 @@ Refactor route configuration in `src/App.tsx` so unauthenticated visitors can ac
 
 ## Acceptance Criteria
 
-- [ ] Separate public layout implemented without altering `DashboardLayout`.
-- [ ] All seven public routes (`/`, `/about`, `/features`, `/contact`, `/faq`, `/privacy`, `/terms`) are accessible without authentication.
-- [ ] `/login` and `/reset-password` remain functional.
-- [ ] Authenticated users accessing `/` are redirected to their appropriate role-based dashboard.
-- [ ] Admin and Employee protected routes remain protected by `ProtectedRoute`.
-- [ ] Existing deep links continue to work as expected.
-- [ ] No private employee, payroll, project, or organizational data is exposed on public routes.
+- [x] Separate public layout implemented without altering `DashboardLayout`.
+- [x] All seven public routes (`/`, `/about`, `/features`, `/contact`, `/faq`, `/privacy`, `/terms`) are accessible without authentication.
+- [x] `/login` and `/reset-password` remain functional.
+- [x] Authenticated users accessing `/` are redirected to their appropriate role-based dashboard.
+- [x] Admin and Employee protected routes remain protected by `ProtectedRoute`.
+- [x] Existing deep links continue to work as expected.
+- [x] No private employee, payroll, project, or organizational data is exposed on public routes.

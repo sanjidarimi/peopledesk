@@ -3,12 +3,20 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import { DashboardLayout } from "@/components/DashboardLayout";
+import { PublicLayout } from "@/components/public/PublicLayout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { useAuth } from "@/hooks/useAuth";
+import HomePage from "./pages/public/HomePage";
+import AboutPage from "./pages/public/AboutPage";
+import FeaturesPage from "./pages/public/FeaturesPage";
+import ContactPage from "./pages/public/ContactPage";
+import FAQPage from "./pages/public/FAQPage";
+import PrivacyPage from "./pages/public/PrivacyPage";
+import TermsPage from "./pages/public/TermsPage";
 import DashboardPage from "./pages/DashboardPage";
 import EmployeeDashboardPage from "./pages/employee/EmployeeDashboardPage";
 import MyProfilePage from "./pages/employee/MyProfilePage";
@@ -23,6 +31,7 @@ import AttendancePage from "./pages/AttendancePage";
 import HolidaysSchedulesPage from "./pages/HolidaysSchedulesPage";
 import EventsPage from "./pages/EventsPage";
 import SettingsPage from "./pages/SettingsPage";
+import { getSafeRedirectPath } from "@/lib/routing";
 import LoginPage from "./pages/LoginPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import NotFound from "./pages/NotFound";
@@ -53,74 +62,86 @@ function PageLoader() {
   );
 }
 
-function AppRoutes() {
-  const { user, isAdmin, loading } = useAuth();
-  const location = useLocation();
+function FullScreenLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+    </div>
+  );
+}
 
-  if (location.pathname === "/reset-password") {
-    return <ResetPasswordPage />;
-  }
+function PublicHomeRoute() {
+  const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <FullScreenLoader />;
   }
 
-  if (!user) {
-    return <LoginPage />;
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
   }
 
+  return <HomePage />;
+}
+
+function LoginRoute() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return <FullScreenLoader />;
+  }
+
+  if (user) {
+    return <Navigate to={getSafeRedirectPath(location.state)} replace />;
+  }
+
+  return <LoginPage />;
+}
+
+function DashboardHomeRoute() {
+  const { isAdmin } = useAuth();
+  return isAdmin ? <DashboardPage /> : <EmployeeDashboardPage />;
+}
+
+function AuthenticatedShell() {
   return (
-    <DashboardLayout>
-      <Suspense fallback={<PageLoader />}>
-      <Routes>
-        <Route
-          path="/"
-          element={isAdmin ? <DashboardPage /> : <EmployeeDashboardPage />}
-        />
-        <Route
-          path="/my-profile"
-          element={
-            <ProtectedRoute>
-              <MyProfilePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/my-attendance"
-          element={
-            <ProtectedRoute>
-              <MyAttendancePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/directory"
-          element={
-            <ProtectedRoute>
-              <DirectoryPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/projects"
-          element={
-            <ProtectedRoute>
-              <ProjectsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/projects/:id"
-          element={
-            <ProtectedRoute>
-              <ProjectDetailPage />
-            </ProtectedRoute>
-          }
-        />
+    <ProtectedRoute>
+      <DashboardLayout>
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
+      </DashboardLayout>
+    </ProtectedRoute>
+  );
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      {/* Public marketing website */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<PublicHomeRoute />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/features" element={<FeaturesPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/faq" element={<FAQPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+      </Route>
+
+      {/* Public auth routes */}
+      <Route path="/login" element={<LoginRoute />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+      {/* Authenticated dashboard & app routes */}
+      <Route element={<AuthenticatedShell />}>
+        <Route path="/dashboard" element={<DashboardHomeRoute />} />
+        <Route path="/my-profile" element={<MyProfilePage />} />
+        <Route path="/my-attendance" element={<MyAttendancePage />} />
+        <Route path="/directory" element={<DirectoryPage />} />
+        <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/projects/:id" element={<ProjectDetailPage />} />
         <Route
           path="/tasks"
           element={
@@ -129,14 +150,7 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/my-tasks"
-          element={
-            <ProtectedRoute>
-              <MyTasksPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/my-tasks" element={<MyTasksPage />} />
         <Route
           path="/employees"
           element={
@@ -153,30 +167,9 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/leave"
-          element={
-            <ProtectedRoute>
-              <LeaveRequestsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/holidays"
-          element={
-            <ProtectedRoute>
-              <HolidaysSchedulesPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/payroll"
-          element={
-            <ProtectedRoute>
-              <PayrollPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/leave" element={<LeaveRequestsPage />} />
+        <Route path="/holidays" element={<HolidaysSchedulesPage />} />
+        <Route path="/payroll" element={<PayrollPage />} />
         <Route
           path="/reports"
           element={
@@ -210,10 +203,10 @@ function AppRoutes() {
           }
         />
         <Route path="/settings" element={<SettingsPage />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-      </Suspense>
-    </DashboardLayout>
+      </Route>
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }
 

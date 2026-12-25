@@ -71,7 +71,7 @@ export default function ResetPasswordPage() {
     }
 
     toast.success("Password updated successfully. You can now continue.");
-    navigate("/", { replace: true });
+    navigate("/dashboard", { replace: true });
   };
 
   return (
@@ -135,7 +135,7 @@ export default function ResetPasswordPage() {
               <Button
                 variant="outline"
                 className="w-full"
-                onClick={() => navigate("/", { replace: true })}
+                onClick={() => navigate("/login", { replace: true })}
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Sign In

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 
 const mockUseAuth = vi.fn();
@@ -49,6 +49,33 @@ describe("ProtectedRoute", () => {
 
     expect(screen.queryByText("Secret Admin Content")).not.toBeInTheDocument();
     expect(screen.getByText(/access denied/i)).toBeInTheDocument();
+  });
+
+  it("redirects unauthenticated users to /login", () => {
+    mockUseAuth.mockReturnValue({
+      user: null,
+      role: null,
+      loading: false,
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/employees"]}>
+        <Routes>
+          <Route path="/login" element={<div>Login Screen</div>} />
+          <Route
+            path="/employees"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <div>Secret Admin Content</div>
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByText("Secret Admin Content")).not.toBeInTheDocument();
+    expect(screen.getByText("Login Screen")).toBeInTheDocument();
   });
 
   it("renders nothing sensitive while loading", () => {
