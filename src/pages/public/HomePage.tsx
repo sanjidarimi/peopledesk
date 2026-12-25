@@ -34,7 +34,7 @@ import {
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-type PreviewTab = "overview" | "kanban" | "attendance";
+type PreviewTab = "overview" | "tasks" | "attendance";
 type RoleMode = "admin" | "employee";
 
 const easeOutExpo = [0.22, 1, 0.36, 1] as const;
@@ -46,7 +46,7 @@ const tickerModules = [
   "Leave Approvals & Balances",
   "Holidays & Work Schedules",
   "Project Milestones",
-  "Kanban & Table Views",
+  "tasks & Table Views",
   "Subtasks & Checklists",
   "Task Comments & @mentions",
   "Project Discussions",
@@ -70,7 +70,7 @@ const steps = [
     step: "02",
     title: "Run Daily Ops & Projects",
     description:
-      "Track attendance on a monthly grid, review leave requests, organize projects with milestones, and move tasks across Kanban boards.",
+      "Track attendance on a monthly grid, review leave requests, organize projects with milestones, and move tasks across tasks boards.",
     icon: FolderKanban,
   },
   {
@@ -133,7 +133,7 @@ const roleContent: Record<
       "Personal dashboard with attendance stats, assigned projects, and upcoming tasks",
       "Self-service profile editor limited to allow-listed personal and social fields",
       "Read-only monthly attendance calendar and non-private team directory",
-      "Kanban and list views for My Tasks with subtasks, comments, and @mentions",
+      "tasks and list views for My Tasks with subtasks, comments, and @mentions",
       "Direct access to leave requests, company holidays, and paid PDF payslips",
     ],
   },
@@ -162,7 +162,7 @@ const homeFaqItems: FAQItem[] = [
     id: "project-task-tracking",
     question: "Does PeopleDesk support both HR workflows and project tracking?",
     answer:
-      "Yes. Alongside employee records, attendance, leave, and payroll, teams can organize projects, milestones, subtasks, multi-assignee tasks, Kanban boards, comments with @mentions, and activity logs.",
+      "Yes. Alongside employee records, attendance, leave, and payroll, teams can organize projects, milestones, subtasks, multi-assignee tasks, tasks boards, comments with @mentions, and activity logs.",
   },
 ];
 
@@ -202,38 +202,12 @@ function InteractiveHeroPreview() {
 
   const tabs: { id: PreviewTab; label: string }[] = [
     { id: "overview", label: "Overview" },
-    { id: "kanban", label: "Kanban" },
+    { id: "tasks", label: "tasks" },
     { id: "attendance", label: "Attendance" },
   ];
 
   return (
     <div ref={containerRef} className="relative mx-auto mt-14 max-w-5xl">
-      {/* Subtle floating pills on desktop */}
-      <motion.div
-        aria-hidden="true"
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -left-8 top-16 z-20 hidden items-center gap-2 rounded-full border bg-card/95 px-3.5 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur xl:flex"
-      >
-        <ShieldCheck className="h-3.5 w-3.5 text-success" />
-        Role-Based RBAC &amp; RLS
-      </motion.div>
-
-      <motion.div
-        aria-hidden="true"
-        animate={{ y: [0, 9, 0] }}
-        transition={{
-          duration: 5.2,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 0.4,
-        }}
-        className="absolute -right-8 bottom-20 z-20 hidden items-center gap-2 rounded-full border bg-card/95 px-3.5 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur xl:flex"
-      >
-        <Download className="h-3.5 w-3.5 text-primary" />
-        Safe CSV &amp; PDF Exports
-      </motion.div>
-
       <motion.div
         style={{ y: yOffset, scale }}
         className="relative overflow-hidden rounded-2xl border bg-card/90 shadow-2xl shadow-primary/10 backdrop-blur"
@@ -305,8 +279,8 @@ function InteractiveHeroPreview() {
             </p>
             {[
               { label: "Dashboard", tab: "overview" as PreviewTab },
-              { label: "Projects", tab: "kanban" as PreviewTab },
-              { label: "Tasks", tab: "kanban" as PreviewTab },
+              { label: "Projects", tab: "tasks" as PreviewTab },
+              { label: "Tasks", tab: "tasks" as PreviewTab },
               { label: "Attendance", tab: "attendance" as PreviewTab },
               { label: "Employees", tab: "overview" as PreviewTab },
               { label: "Leave Requests", tab: "overview" as PreviewTab },
@@ -315,7 +289,7 @@ function InteractiveHeroPreview() {
             ].map((item, idx) => {
               const highlighted =
                 (activeTab === "overview" && idx === 0) ||
-                (activeTab === "kanban" && idx === 2) ||
+                (activeTab === "tasks" && idx === 2) ||
                 (activeTab === "attendance" && idx === 3);
               return (
                 <button
@@ -463,9 +437,9 @@ function InteractiveHeroPreview() {
                 </motion.div>
               )}
 
-              {activeTab === "kanban" && (
+              {activeTab === "tasks" && (
                 <motion.div
-                  key="kanban"
+                  key="tasks"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
@@ -645,7 +619,7 @@ export default function HomePage() {
               className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
             >
               PeopleDesk brings employee records, attendance grids, leave
-              workflows, Kanban boards, team collaboration, payroll ledgers, and
+              workflows, tasks boards, team collaboration, payroll ledgers, and
               analytics into a single role-protected workspace.
             </motion.p>
 
@@ -743,7 +717,7 @@ export default function HomePage() {
           </motion.div>
 
           <div className="mt-12 grid gap-5 lg:grid-cols-12">
-            {/* Bento 1: Projects & Kanban (7 cols) */}
+            {/* Bento 1: Projects & tasks (7 cols) */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -757,12 +731,12 @@ export default function HomePage() {
                     <ListTodo className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <h3 className="mt-4 font-display text-xl font-semibold text-foreground">
-                    Projects, Milestones &amp; Kanban Tasks
+                    Projects, Milestones &amp; tasks Tasks
                   </h3>
                   <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
                     Organize active and archived projects with member roles,
                     milestones, subtask checklists, overdue alerts,
-                    multi-assignee tasks, drag-and-drop Kanban boards, and
+                    multi-assignee tasks, drag-and-drop tasks boards, and
                     sortable tables.
                   </p>
                 </div>
