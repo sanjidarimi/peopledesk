@@ -1,116 +1,141 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-
 @layer base {
   :root {
-    --background: 220 20% 97%;
-    --foreground: 220 25% 10%;
+    /* Base */
+    --background: 80 14% 97%;
+    --foreground: 150 8% 17%;
 
+    /* Card */
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 10%;
+    --card-foreground: 150 8% 17%;
 
+    /* Popover */
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 10%;
+    --popover-foreground: 150 8% 17%;
 
-    --primary: 230 80% 56%;
-    --primary-foreground: 0 0% 100%;
+    /* Primary: Electric Lime */
+    --primary: 74 49% 48%;
+    --primary-foreground: 150 12% 12%;
 
-    --secondary: 220 14% 92%;
-    --secondary-foreground: 220 25% 10%;
+    /* Secondary */
+    --secondary: 80 10% 92%;
+    --secondary-foreground: 150 8% 17%;
 
-    --muted: 220 14% 95%;
-    --muted-foreground: 220 10% 46%;
+    /* Muted */
+    --muted: 80 10% 94%;
+    --muted-foreground: 150 5% 44%;
 
-    --accent: 230 80% 96%;
-    --accent-foreground: 230 80% 40%;
+    /* Accent */
+    --accent: 74 48% 92%;
+    --accent-foreground: 78 45% 28%;
 
-    --destructive: 0 72% 51%;
+    /* Destructive */
+    --destructive: 0 65% 49%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 90%;
-    --input: 220 13% 90%;
-    --ring: 230 80% 56%;
+    /* Borders */
+    --border: 80 8% 87%;
+    --input: 80 8% 87%;
+    --ring: 74 49% 48%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 220 10% 40%;
-    --sidebar-primary: 230 80% 56%;
+    /* Sidebar */
+    --sidebar-background: 80 12% 96%;
+    --sidebar-foreground: 150 7% 30%;
+    --sidebar-primary: 74 49% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 230 80% 96%;
-    --sidebar-accent-foreground: 230 80% 40%;
-    --sidebar-border: 220 13% 93%;
-    --sidebar-ring: 230 80% 56%;
+    --sidebar-accent: 74 48% 91%;
+    --sidebar-accent-foreground: 78 45% 25%;
+    --sidebar-border: 80 8% 88%;
+    --sidebar-ring: 74 49% 48%;
 
-    /* Custom tokens */
-    --success: 142 71% 45%;
+    /* Custom Status */
+    --success: 145 45% 35%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
-    --info: 217 91% 60%;
+
+    --warning: 38 85% 48%;
+    --warning-foreground: 150 12% 12%;
+
+    --info: 198 55% 42%;
     --info-foreground: 0 0% 100%;
 
-    /* Attendance colors */
-    --attendance-present: 142 71% 45%;
-    --attendance-late: 38 92% 50%;
-    --attendance-absent: 0 72% 51%;
-    --attendance-leave: 217 91% 60%;
-    --attendance-weekend: 220 14% 80%;
+    /* Attendance */
+    --attendance-present: 145 45% 35%;
+    --attendance-late: 38 85% 48%;
+    --attendance-absent: 0 65% 49%;
+    --attendance-leave: 198 55% 42%;
+    --attendance-weekend: 80 5% 78%;
   }
 
   .dark {
-    --background: 224 30% 8%;
-    --foreground: 210 40% 95%;
+    /* Base */
+    --background: 150 8% 9%;
+    --foreground: 80 10% 94%;
 
-    --card: 224 30% 12%;
-    --card-foreground: 210 40% 95%;
+    /* Card */
+    --card: 150 7% 13%;
+    --card-foreground: 80 10% 94%;
 
-    --popover: 224 30% 12%;
-    --popover-foreground: 210 40% 95%;
+    /* Popover */
+    --popover: 150 7% 15%;
+    --popover-foreground: 80 10% 94%;
 
-    --primary: 230 80% 60%;
-    --primary-foreground: 0 0% 100%;
+    /* Primary */
+    --primary: 74 58% 57%;
+    --primary-foreground: 150 12% 10%;
 
-    --secondary: 224 20% 18%;
-    --secondary-foreground: 210 40% 95%;
+    /* Secondary */
+    --secondary: 150 6% 19%;
+    --secondary-foreground: 80 10% 92%;
 
-    --muted: 224 20% 16%;
-    --muted-foreground: 220 10% 55%;
+    /* Muted */
+    --muted: 150 6% 17%;
+    --muted-foreground: 80 5% 62%;
 
-    --accent: 230 40% 20%;
-    --accent-foreground: 230 80% 70%;
+    /* Accent */
+    --accent: 74 28% 19%;
+    --accent-foreground: 74 60% 73%;
 
-    --destructive: 0 62% 45%;
+    /* Destructive */
+    --destructive: 0 58% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 224 20% 18%;
-    --input: 224 20% 18%;
-    --ring: 230 80% 60%;
+    /* Borders */
+    --border: 150 6% 22%;
+    --input: 150 6% 22%;
+    --ring: 74 58% 57%;
 
-    --sidebar-background: 224 30% 10%;
-    --sidebar-foreground: 220 10% 65%;
-    --sidebar-primary: 230 80% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 230 40% 18%;
-    --sidebar-accent-foreground: 230 80% 70%;
-    --sidebar-border: 224 20% 16%;
-    --sidebar-ring: 230 80% 60%;
+    /* Sidebar */
+    --sidebar-background: 150 9% 11%;
+    --sidebar-foreground: 80 6% 72%;
+    --sidebar-primary: 74 58% 57%;
+    --sidebar-primary-foreground: 150 12% 10%;
+    --sidebar-accent: 74 28% 19%;
+    --sidebar-accent-foreground: 74 60% 73%;
+    --sidebar-border: 150 6% 20%;
+    --sidebar-ring: 74 58% 57%;
 
-    --success: 142 71% 45%;
+    /* Custom Status */
+    --success: 145 45% 48%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
-    --info: 217 91% 60%;
-    --info-foreground: 0 0% 100%;
 
-    --attendance-present: 142 71% 50%;
-    --attendance-late: 38 92% 55%;
-    --attendance-absent: 0 72% 55%;
-    --attendance-leave: 217 91% 65%;
-    --attendance-weekend: 220 14% 30%;
+    --warning: 38 85% 55%;
+    --warning-foreground: 150 12% 10%;
+
+    --info: 198 55% 55%;
+    --info-foreground: 150 12% 10%;
+
+    /* Attendance */
+    --attendance-present: 145 45% 48%;
+    --attendance-late: 38 85% 55%;
+    --attendance-absent: 0 58% 55%;
+    --attendance-leave: 198 55% 55%;
+    --attendance-weekend: 150 5% 30%;
   }
 }
 
@@ -121,11 +146,16 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', sans-serif;
+    font-family: "Inter", sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Space Grotesk", sans-serif;
   }
 }
 
@@ -157,7 +187,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

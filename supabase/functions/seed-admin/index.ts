@@ -26,9 +26,7 @@ Deno.serve(async (req) => {
     const password = "123456";
     // Find existing user
     const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
-    const existingUser = existingUsers?.users?.find(
-      (u: any) => u.email === email,
-    );
+    const existingUser = existingUsers?.users?.find((u) => u.email === email);
 
     if (existingUser) {
       // Delete and recreate to fix credentials
@@ -51,7 +49,8 @@ Deno.serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    const message = error instanceof Error ? error.message : String(error);
+    return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

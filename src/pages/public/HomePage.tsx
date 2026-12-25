@@ -34,7 +34,6 @@ import {
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-type PreviewTab = "overview" | "tasks" | "attendance";
 type RoleMode = "admin" | "employee";
 
 const easeOutExpo = [0.22, 1, 0.36, 1] as const;
@@ -166,13 +165,6 @@ const homeFaqItems: FAQItem[] = [
   },
 ];
 
-const attendanceMatrix: string[][] = [
-  ["P", "P", "L", "P", "P", "W", "W"],
-  ["P", "P", "P", "LV", "LV", "W", "W"],
-  ["P", "A", "P", "P", "P", "W", "W"],
-  ["P", "P", "P", "L", "P", "W", "W"],
-];
-
 function getAttendanceCellClass(code: string): string {
   switch (code) {
     case "P":
@@ -188,368 +180,299 @@ function getAttendanceCellClass(code: string): string {
   }
 }
 
-function InteractiveHeroPreview() {
-  const [activeTab, setActiveTab] = useState<PreviewTab>("overview");
-  const containerRef = useRef<HTMLDivElement>(null);
+function HeroFloatingCards() {
+  return (
+    <div
+      className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-2 lg:hidden"
+      aria-label="Illustrative PeopleDesk UI preview cards"
+    >
+      <motion.div
+        whileHover={{ rotate: 0, y: -4 }}
+        className="rounded-2xl border bg-card/95 p-4 text-left shadow-lg backdrop-blur sm:-rotate-2"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+            <ListTodo className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <Badge variant="secondary" className="text-[10px]">
+            In Progress
+          </Badge>
+        </div>
+        <p className="mt-3 font-display text-sm font-semibold text-foreground">
+          Q2 Milestone Plan
+        </p>
+        <Progress value={68} className="mt-2.5 h-1.5" />
+      </motion.div>
 
+      <motion.div
+        whileHover={{ rotate: 0, y: -4 }}
+        className="rounded-2xl border bg-card/95 p-4 text-left shadow-lg backdrop-blur sm:rotate-2"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+            <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <Badge variant="outline" className="text-[10px]">
+            Monthly Grid
+          </Badge>
+        </div>
+        <div className="mt-3 grid grid-cols-5 gap-1.5">
+          {["P", "P", "L", "LV", "W"].map((code, idx) => (
+            <span
+              key={`${code}-${idx}`}
+              className={`${getAttendanceCellClass(code)} rounded py-1 text-center text-[10px] font-semibold`}
+            >
+              {code}
+            </span>
+          ))}
+        </div>
+      </motion.div>
+
+      <motion.div
+        whileHover={{ rotate: 0, y: -4 }}
+        className="rounded-2xl border bg-card/95 p-4 text-left shadow-lg backdrop-blur sm:rotate-1"
+      >
+        <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+          <Bell className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
+          <span>New @mention in task thread</span>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Keep comments, discussions, and notifications attached to work.
+        </p>
+      </motion.div>
+
+      <motion.div
+        whileHover={{ rotate: 0, y: -4 }}
+        className="rounded-2xl border bg-card/95 p-4 text-left shadow-lg backdrop-blur sm:-rotate-1"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <ShieldCheck className="h-4 w-4 text-success" aria-hidden="true" />
+            Role-Protected
+          </span>
+          <Badge variant="outline" className="text-[10px]">
+            RBAC
+          </Badge>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Separate Admin &amp; Employee scopes across records, payroll, and
+          docs.
+        </p>
+      </motion.div>
+    </div>
+  );
+}
+
+function FloatingOrbitCards() {
+  const orbitRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
+    target: orbitRef,
+    offset: ["start start", "end start"],
   });
 
-  const yOffset = useTransform(scrollYProgress, [0, 1], [18, -18]);
-  const scale = useTransform(scrollYProgress, [0, 0.4, 1], [0.97, 1, 0.99]);
-
-  const tabs: { id: PreviewTab; label: string }[] = [
-    { id: "overview", label: "Overview" },
-    { id: "tasks", label: "tasks" },
-    { id: "attendance", label: "Attendance" },
-  ];
+  const leftDrift = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const rightDrift = useTransform(scrollYProgress, [0, 1], [0, 34]);
 
   return (
-    <div ref={containerRef} className="relative mx-auto mt-14 max-w-5xl">
+    <div
+      ref={orbitRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1440px] lg:block"
+    >
+      {/* Top-Left: Team Directory & RBAC */}
       <motion.div
-        style={{ y: yOffset, scale }}
-        className="relative overflow-hidden rounded-2xl border bg-card/90 shadow-2xl shadow-primary/10 backdrop-blur"
-        aria-label="Interactive illustrative PeopleDesk workspace preview"
+        style={{ y: leftDrift }}
+        initial={{ opacity: 0, x: -32, y: -12, rotate: -7 }}
+        animate={{ opacity: 1, x: 0, y: [0, -7, 0], rotate: -6 }}
+        transition={{
+          opacity: { duration: 0.55, delay: 0.15 },
+          x: { duration: 0.65, delay: 0.15, ease: easeOutExpo },
+          y: { duration: 5.2, repeat: Infinity, ease: "easeInOut" },
+          rotate: { duration: 0.65, delay: 0.15, ease: easeOutExpo },
+        }}
+        whileHover={{ rotate: 0, scale: 1.04, y: -6 }}
+        className="pointer-events-auto absolute left-6 top-14 w-56 rounded-2xl border bg-card/95 p-4 text-left shadow-xl shadow-primary/10 backdrop-blur xl:left-12 xl:w-60"
       >
-        {/* Window Chrome */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/50 px-4 py-3 sm:px-5">
-          <div className="flex items-center gap-2">
-            <span
-              className="h-2.5 w-2.5 rounded-full bg-destructive/70"
-              aria-hidden="true"
-            />
-            <span
-              className="h-2.5 w-2.5 rounded-full bg-warning/70"
-              aria-hidden="true"
-            />
-            <span
-              className="h-2.5 w-2.5 rounded-full bg-success/70"
-              aria-hidden="true"
-            />
-            <span className="ml-2 text-xs font-medium text-muted-foreground">
-              PeopleDesk Workspace · Illustrative UI
-            </span>
-          </div>
-
-          <div
-            className="flex items-center rounded-lg border bg-background/80 p-1"
-            role="tablist"
-            aria-label="Preview workspace views"
-          >
-            {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative rounded-md px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    isActive
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="hero-preview-tab"
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 32,
-                      }}
-                      className="absolute inset-0 rounded-md bg-accent"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+            <Users className="h-4 w-4" />
+          </span>
+          <Badge variant="outline" className="text-[10px]">
+            <Lock className="mr-1 h-2.5 w-2.5" />
+            Non-Private
+          </Badge>
         </div>
+        <p className="mt-3 font-display text-xs font-semibold text-foreground">
+          Team Directory
+        </p>
+        <div className="mt-2.5 flex items-center gap-1.5">
+          {["AR", "MK", "SN", "JD"].map((initials, idx) => (
+            <span
+              key={initials}
+              className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-card text-[10px] font-semibold ${
+                idx % 2 === 0
+                  ? "bg-primary/15 text-primary"
+                  : "bg-accent text-accent-foreground"
+              }`}
+            >
+              {initials}
+            </span>
+          ))}
+        </div>
+      </motion.div>
 
-        {/* Preview Body */}
-        <div className="grid gap-4 p-4 sm:p-6 lg:grid-cols-12">
-          <div className="hidden space-y-1.5 rounded-xl border bg-background/80 p-3 lg:col-span-3 lg:block">
-            <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Workspace
-            </p>
-            {[
-              { label: "Dashboard", tab: "overview" as PreviewTab },
-              { label: "Projects", tab: "tasks" as PreviewTab },
-              { label: "Tasks", tab: "tasks" as PreviewTab },
-              { label: "Attendance", tab: "attendance" as PreviewTab },
-              { label: "Employees", tab: "overview" as PreviewTab },
-              { label: "Leave Requests", tab: "overview" as PreviewTab },
-              { label: "Payroll", tab: "overview" as PreviewTab },
-              { label: "Reports", tab: "overview" as PreviewTab },
-            ].map((item, idx) => {
-              const highlighted =
-                (activeTab === "overview" && idx === 0) ||
-                (activeTab === "tasks" && idx === 2) ||
-                (activeTab === "attendance" && idx === 3);
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => setActiveTab(item.tab)}
-                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
-                    highlighted
-                      ? "bg-accent text-accent-foreground"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {highlighted && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+      {/* Mid-Left: Monthly Attendance Matrix */}
+      <motion.div
+        style={{ y: leftDrift }}
+        initial={{ opacity: 0, x: -40, rotate: 4 }}
+        animate={{ opacity: 1, x: 0, y: [0, 8, 0], rotate: 3 }}
+        transition={{
+          opacity: { duration: 0.55, delay: 0.28 },
+          x: { duration: 0.65, delay: 0.28, ease: easeOutExpo },
+          y: { duration: 5.8, repeat: Infinity, ease: "easeInOut", delay: 0.5 },
+          rotate: { duration: 0.65, delay: 0.28, ease: easeOutExpo },
+        }}
+        whileHover={{ rotate: 0, scale: 1.04, y: -4 }}
+        className="pointer-events-auto absolute left-3 top-[46%] w-52 -translate-y-1/2 rounded-2xl border bg-card/95 p-3.5 text-left shadow-xl shadow-primary/10 backdrop-blur xl:left-8 xl:w-60"
+      >
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-semibold text-foreground">
+            Attendance Grid
+          </span>
+          <CalendarCheck className="h-3.5 w-3.5 text-success" />
+        </div>
+        <div className="mt-2.5 grid grid-cols-5 gap-1">
+          {["P", "P", "L", "P", "W", "P", "LV", "P", "A", "W"].map(
+            (code, idx) => (
+              <span
+                key={`${code}-${idx}`}
+                className={`${getAttendanceCellClass(code)} rounded py-1 text-center text-[10px] font-semibold`}
+              >
+                {code}
+              </span>
+            ),
+          )}
+        </div>
+      </motion.div>
 
-          <div className="min-h-[250px] lg:col-span-9">
-            <AnimatePresence mode="wait">
-              {activeTab === "overview" && (
-                <motion.div
-                  key="overview"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.24, ease: easeOutExpo }}
-                  className="space-y-4"
-                >
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {[
-                      {
-                        label: "People",
-                        value: "Directory",
-                        tone: "text-foreground",
-                      },
-                      {
-                        label: "Attendance",
-                        value: "Monthly Grid",
-                        tone: "text-success",
-                      },
-                      {
-                        label: "Projects",
-                        value: "Milestones",
-                        tone: "text-primary",
-                      },
-                      {
-                        label: "Security",
-                        value: "Role-Scoped",
-                        tone: "text-info",
-                      },
-                    ].map((kpi) => (
-                      <div
-                        key={kpi.label}
-                        className="rounded-xl border bg-background p-3.5 text-left"
-                      >
-                        <p className="text-[11px] text-muted-foreground">
-                          {kpi.label}
-                        </p>
-                        <p
-                          className={`mt-1 font-display text-sm font-semibold ${kpi.tone}`}
-                        >
-                          {kpi.value}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+      {/* Bottom-Left: Leave Approval Chip */}
+      <motion.div
+        style={{ y: leftDrift }}
+        initial={{ opacity: 0, x: -24, y: 18, rotate: -4 }}
+        animate={{ opacity: 1, x: 0, y: [0, -6, 0], rotate: -3 }}
+        transition={{
+          opacity: { duration: 0.55, delay: 0.4 },
+          x: { duration: 0.65, delay: 0.4, ease: easeOutExpo },
+          y: { duration: 4.9, repeat: Infinity, ease: "easeInOut", delay: 0.9 },
+          rotate: { duration: 0.65, delay: 0.4, ease: easeOutExpo },
+        }}
+        whileHover={{ rotate: 0, scale: 1.04 }}
+        className="pointer-events-auto absolute bottom-14 left-10 w-56 rounded-2xl border bg-card/95 p-3.5 text-left shadow-xl shadow-primary/10 backdrop-blur xl:left-20"
+      >
+        <div className="flex items-center gap-2 text-[11px] font-semibold text-foreground">
+          <CalendarOff className="h-3.5 w-3.5 text-primary" />
+          <span>Leave Workflow</span>
+        </div>
+        <div className="mt-2.5 flex items-center gap-2">
+          <Badge variant="secondary" className="text-[10px]">
+            Pending
+          </Badge>
+          <ArrowRight className="h-3 w-3 text-muted-foreground" />
+          <Badge className="bg-success text-[10px] text-success-foreground hover:bg-success/90">
+            Approved
+          </Badge>
+        </div>
+      </motion.div>
 
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <div className="rounded-xl border bg-background p-4 text-left">
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold text-foreground">
-                          Active Milestone Progress
-                        </p>
-                        <Badge variant="secondary" className="text-[10px]">
-                          Illustrative
-                        </Badge>
-                      </div>
-                      <div className="mt-4 space-y-3">
-                        {[
-                          {
-                            title: "Onboarding checklist",
-                            stage: "Completed",
-                            pct: 100,
-                          },
-                          {
-                            title: "Project milestone plan",
-                            stage: "In Progress",
-                            pct: 68,
-                          },
-                          {
-                            title: "Monthly attendance audit",
-                            stage: "In Review",
-                            pct: 86,
-                          },
-                        ].map((task) => (
-                          <div key={task.title} className="space-y-1.5">
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-medium text-foreground">
-                                {task.title}
-                              </span>
-                              <span className="text-muted-foreground">
-                                {task.stage}
-                              </span>
-                            </div>
-                            <Progress value={task.pct} className="h-1.5" />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+      {/* Top-Right: Kanban Task Progress */}
+      <motion.div
+        style={{ y: rightDrift }}
+        initial={{ opacity: 0, x: 32, y: -12, rotate: 7 }}
+        animate={{ opacity: 1, x: 0, y: [0, -8, 0], rotate: 5 }}
+        transition={{
+          opacity: { duration: 0.55, delay: 0.2 },
+          x: { duration: 0.65, delay: 0.2, ease: easeOutExpo },
+          y: { duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 0.2 },
+          rotate: { duration: 0.65, delay: 0.2, ease: easeOutExpo },
+        }}
+        whileHover={{ rotate: 0, scale: 1.04, y: -6 }}
+        className="pointer-events-auto absolute right-6 top-16 w-56 rounded-2xl border bg-card/95 p-4 text-left shadow-xl shadow-primary/10 backdrop-blur xl:right-12 xl:w-64"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <Badge variant="secondary" className="text-[10px]">
+            In Progress
+          </Badge>
+          <span className="h-2 w-2 rounded-full bg-primary" />
+        </div>
+        <p className="mt-3 font-display text-xs font-semibold text-foreground">
+          Project Milestone Plan
+        </p>
+        <p className="mt-0.5 text-[11px] text-muted-foreground">
+          Kanban · Subtasks · Due Tracking
+        </p>
+        <Progress value={68} className="mt-3 h-1.5" />
+      </motion.div>
 
-                    <div className="rounded-xl border bg-background p-4 text-left">
-                      <p className="text-xs font-semibold text-foreground">
-                        Recent Workspace Activity
-                      </p>
-                      <div className="mt-3 space-y-2.5">
-                        {[
-                          {
-                            icon: MessageSquare,
-                            text: "Comment added with @mention in task thread",
-                          },
-                          {
-                            icon: CalendarOff,
-                            text: "Leave request moved to Admin review queue",
-                          },
-                          {
-                            icon: FileText,
-                            text: "Paid payslip PDF ready for employee view",
-                          },
-                        ].map((item) => (
-                          <div
-                            key={item.text}
-                            className="flex items-center gap-2.5 rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground"
-                          >
-                            <item.icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-                            <span>{item.text}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
+      {/* Mid-Right: Collaboration @mention & Bell */}
+      <motion.div
+        style={{ y: rightDrift }}
+        initial={{ opacity: 0, x: 40, rotate: -4 }}
+        animate={{ opacity: 1, x: 0, y: [0, 7, 0], rotate: -3 }}
+        transition={{
+          opacity: { duration: 0.55, delay: 0.32 },
+          x: { duration: 0.65, delay: 0.32, ease: easeOutExpo },
+          y: { duration: 5.1, repeat: Infinity, ease: "easeInOut", delay: 0.7 },
+          rotate: { duration: 0.65, delay: 0.32, ease: easeOutExpo },
+        }}
+        whileHover={{ rotate: 0, scale: 1.04 }}
+        className="pointer-events-auto absolute right-4 top-[47%] w-56 -translate-y-1/2 rounded-2xl border bg-card/95 p-3.5 text-left shadow-xl shadow-primary/10 backdrop-blur xl:right-10 xl:w-60"
+      >
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
+            <Bell className="h-3.5 w-3.5 text-warning" />
+            Notifications
+          </span>
+          <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+            @mention
+          </span>
+        </div>
+        <div className="mt-2.5 flex items-center gap-2 rounded-lg border bg-background px-2.5 py-2 text-[11px] text-muted-foreground">
+          <MessageSquare className="h-3.5 w-3.5 shrink-0 text-primary" />
+          <span className="truncate">Comment added to task</span>
+        </div>
+      </motion.div>
 
-              {activeTab === "tasks" && (
-                <motion.div
-                  key="tasks"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.24, ease: easeOutExpo }}
-                  className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-                >
-                  {[
-                    {
-                      name: "Todo",
-                      cards: ["Verify shift schedule", "Draft team notice"],
-                    },
-                    {
-                      name: "In Progress",
-                      cards: ["Update milestone tasks", "Assign reviewers"],
-                    },
-                    {
-                      name: "In Review",
-                      cards: ["Monthly attendance CSV"],
-                    },
-                    {
-                      name: "Completed",
-                      cards: ["Department setup", "Holiday calendar"],
-                    },
-                  ].map((col, colIdx) => (
-                    <div
-                      key={col.name}
-                      className="rounded-xl border bg-background p-3 text-left"
-                    >
-                      <div className="mb-3 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-foreground">
-                          {col.name}
-                        </span>
-                        <Badge
-                          variant="secondary"
-                          className="h-5 px-1.5 text-[10px]"
-                        >
-                          {col.cards.length}
-                        </Badge>
-                      </div>
-                      <div className="space-y-2">
-                        {col.cards.map((title) => (
-                          <motion.div
-                            key={title}
-                            whileHover={{ y: -2 }}
-                            className="rounded-lg border bg-card p-2.5 text-xs text-foreground shadow-sm"
-                          >
-                            <p className="font-medium">{title}</p>
-                            <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground">
-                              <span>Task #{colIdx + 1}</span>
-                              <span className="h-2 w-2 rounded-full bg-primary/70" />
-                            </div>
-                          </motion.div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </motion.div>
-              )}
-
-              {activeTab === "attendance" && (
-                <motion.div
-                  key="attendance"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.24, ease: easeOutExpo }}
-                  className="space-y-4 rounded-xl border bg-background p-4 text-left"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">
-                        Monthly Attendance Grid (Sample Pattern)
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Click-to-cycle statuses with automatic row summaries and
-                        CSV export.
-                      </p>
-                    </div>
-                    <Badge variant="outline" className="text-[11px]">
-                      <Lock className="mr-1 h-3 w-3" />
-                      Admin Editable
-                    </Badge>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <div className="min-w-[340px] space-y-2">
-                      {attendanceMatrix.map((row, rowIdx) => (
-                        <div
-                          key={`row-${rowIdx}`}
-                          className="grid grid-cols-8 items-center gap-1.5"
-                        >
-                          <span className="text-xs font-medium text-muted-foreground">
-                            Row {rowIdx + 1}
-                          </span>
-                          {row.map((code, cellIdx) => (
-                            <div
-                              key={`cell-${rowIdx}-${cellIdx}`}
-                              className={`${getAttendanceCellClass(code)} rounded-md py-1.5 text-center text-[11px] font-semibold`}
-                            >
-                              {code}
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+      {/* Bottom-Right: Payslip & Analytics */}
+      <motion.div
+        style={{ y: rightDrift }}
+        initial={{ opacity: 0, x: 24, y: 18, rotate: 4 }}
+        animate={{ opacity: 1, x: 0, y: [0, -6, 0], rotate: 3 }}
+        transition={{
+          opacity: { duration: 0.55, delay: 0.44 },
+          x: { duration: 0.65, delay: 0.44, ease: easeOutExpo },
+          y: { duration: 4.8, repeat: Infinity, ease: "easeInOut", delay: 1.1 },
+          rotate: { duration: 0.65, delay: 0.44, ease: easeOutExpo },
+        }}
+        whileHover={{ rotate: 0, scale: 1.04 }}
+        className="pointer-events-auto absolute bottom-14 right-10 w-56 rounded-2xl border bg-card/95 p-3.5 text-left shadow-xl shadow-primary/10 backdrop-blur xl:right-20"
+      >
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
+            <FileText className="h-3.5 w-3.5 text-primary" />
+            Payslip &amp; CSV
+          </span>
+          <Download className="h-3.5 w-3.5 text-muted-foreground" />
+        </div>
+        <div className="mt-3 flex h-7 items-end gap-1.5">
+          {[42, 65, 52, 84, 70, 95].map((h, idx) => (
+            <span
+              key={idx}
+              style={{ height: `${h}%` }}
+              className={`flex-1 rounded-t-sm ${
+                idx % 2 === 0 ? "bg-primary/75" : "bg-primary/30"
+              }`}
+            />
+          ))}
         </div>
       </motion.div>
     </div>
@@ -585,86 +508,90 @@ export default function HomePage() {
             className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-primary/20 blur-[110px]"
           />
 
-          <div className="container relative py-16 text-center sm:py-24 lg:py-28">
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: easeOutExpo }}
-              className="inline-flex items-center gap-2 rounded-full border bg-card/85 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur"
-            >
-              <Sparkles
-                className="h-3.5 w-3.5 text-primary"
-                aria-hidden="true"
-              />
-              <span>Unified HR Operations &amp; Project Management</span>
-            </motion.div>
+          <div className="container relative py-20 text-center sm:py-28 lg:py-36">
+            <FloatingOrbitCards />
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: easeOutExpo }}
-              className="mx-auto mt-6 max-w-4xl font-display text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl"
-            >
-              Where{" "}
-              <span className="bg-gradient-to-r from-primary via-info to-primary bg-clip-text text-transparent">
-                people operations
-              </span>{" "}
-              and project delivery move in sync.
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16, ease: easeOutExpo }}
-              className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
-            >
-              PeopleDesk brings employee records, attendance grids, leave
-              workflows, tasks boards, team collaboration, payroll ledgers, and
-              analytics into a single role-protected workspace.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.24, ease: easeOutExpo }}
-              className="mt-8 flex flex-wrap items-center justify-center gap-3"
-            >
-              <Button
-                asChild
-                size="lg"
-                className="rounded-full px-7 shadow-lg shadow-primary/20"
+            <div className="relative z-10 mx-auto max-w-2xl xl:max-w-3xl">
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: easeOutExpo }}
+                className="inline-flex items-center gap-2 rounded-full border bg-card/85 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur"
               >
-                <Link to="/login">
-                  Sign In to Workspace
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                <Sparkles
+                  className="h-3.5 w-3.5 text-primary"
+                  aria-hidden="true"
+                />
+                <span>Unified HR Operations &amp; Project Management</span>
+              </motion.div>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.08, ease: easeOutExpo }}
+                className="mx-auto mt-6 font-display text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+              >
+                Where{" "}
+                <span className="bg-primary animate-pulse bg-clip-text text-transparent">
+                  people operations
+                </span>{" "}
+                and project delivery move in sync.
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.16, ease: easeOutExpo }}
+                className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+              >
+                PeopleDesk brings employee records, attendance grids, leave
+                workflows, tasks boards, team collaboration, payroll ledgers,
+                and analytics into a single role-protected workspace.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.24, ease: easeOutExpo }}
+                className="mt-8 flex flex-wrap items-center justify-center gap-3"
+              >
+                <Button
+                  asChild
+                  size="lg"
+                  className="rounded-full px-7 shadow-lg shadow-primary/20"
+                >
+                  <Link to="/login">
+                    Sign In to Workspace
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="rounded-full px-7"
+                >
+                  <Link to="/features">Explore Features</Link>
+                </Button>
+              </motion.div>
+
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.34 }}
+                className="mt-4 text-xs text-muted-foreground"
+              >
+                Evaluating PeopleDesk for your organization?{" "}
+                <Link
+                  to="/contact"
+                  className="font-medium text-primary hover:underline"
+                >
+                  Get in touch
                 </Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="rounded-full px-7"
-              >
-                <Link to="/features">Explore Features</Link>
-              </Button>
-            </motion.div>
+              </motion.p>
+            </div>
 
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.34 }}
-              className="mt-4 text-xs text-muted-foreground"
-            >
-              Evaluating PeopleDesk for your organization?{" "}
-              <Link
-                to="/contact"
-                className="font-medium text-primary hover:underline"
-              >
-                Get in touch
-              </Link>
-            </motion.p>
-
-            <InteractiveHeroPreview />
+            <HeroFloatingCards />
           </div>
         </section>
 
