@@ -29,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/public/PageHeader";
 import { contactFormSchema } from "@/lib/validation/contact";
 import type { ContactFormValues } from "@/lib/validation/contact";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
 type SubmissionStatus = "idle" | "submitting" | "success" | "error";
 
@@ -69,6 +70,12 @@ const unverifiedDetails = [
 ];
 
 export default function ContactPage() {
+  useDocumentMeta({
+    title: "Contact — PeopleDesk",
+    description:
+      "Get in touch with PeopleDesk using our validated inquiry form and view deployment status for contact delivery.",
+  });
+
   const [status, setStatus] = useState<SubmissionStatus>("idle");
   const [feedbackMessage, setFeedbackMessage] = useState<string>("");
 

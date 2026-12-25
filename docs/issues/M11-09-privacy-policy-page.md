@@ -41,9 +41,9 @@ Cover these sections:
 
 ## Acceptance Criteria
 
-- [ ] `PrivacyPage.tsx` created and routed at `/privacy`.
-- [ ] Covers data collection, usage, access control, storage, and user privacy.
-- [ ] Clearly flags all company-specific, legal, and data-retention items requiring confirmation.
-- [ ] Does not present unverified copy as legally approved.
-- [ ] Readable typography, semantic headings, and Light/Dark theme support.
-- [ ] Zero TypeScript `any` or broken links.
+- [x] `PrivacyPage.tsx` created and routed at `/privacy`.
+- [x] Covers data collection, usage, access control, storage, and user privacy.
+- [x] Clearly flags all company-specific, legal, and data-retention items requiring confirmation.
+- [x] Does not present unverified copy as legally approved.
+- [x] Readable typography, semantic headings, and Light/Dark theme support.
+- [x] Zero TypeScript `any` or broken links.

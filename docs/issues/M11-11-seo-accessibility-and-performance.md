@@ -32,10 +32,10 @@ Update `index.html` with sensible default metadata and add a lightweight, depend
 
 ## Acceptance Criteria
 
-- [ ] Every public page sets a unique document title and meta description.
-- [ ] Open Graph metadata is configured in `index.html` and updated per page where applicable.
-- [ ] Semantic HTML landmarks and valid heading hierarchy verified on all seven pages.
-- [ ] Suitable images and heavy sections/routes use lazy loading.
-- [ ] Full keyboard navigation works across navbar, mobile menu, FAQ accordion, and contact form.
-- [ ] Responsive layouts and Light/Dark theme contrast verified.
-- [ ] Animations are subtle and do not degrade performance or accessibility.
+- [x] Every public page sets a unique document title and meta description.
+- [x] Open Graph metadata is configured in `index.html` and updated per page where applicable.
+- [x] Semantic HTML landmarks and valid heading hierarchy verified on all seven pages.
+- [x] Suitable images and heavy sections/routes use lazy loading.
+- [x] Full keyboard navigation works across navbar, mobile menu, FAQ accordion, and contact form.
+- [x] Responsive layouts and Light/Dark theme contrast verified.
+- [x] Animations are subtle and do not degrade performance or accessibility.

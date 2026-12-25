@@ -41,9 +41,9 @@ Cover these sections:
 
 ## Acceptance Criteria
 
-- [ ] `TermsPage.tsx` created and routed at `/terms`.
-- [ ] Covers account usage, user responsibilities, access permissions, and platform usage rules.
-- [ ] Clearly flags all legal and company-specific items requiring confirmation.
-- [ ] Does not present unverified copy as legally approved.
-- [ ] Readable typography, semantic headings, and Light/Dark theme support.
-- [ ] Zero TypeScript `any` or broken links.
+- [x] `TermsPage.tsx` created and routed at `/terms`.
+- [x] Covers account usage, user responsibilities, access permissions, and platform usage rules.
+- [x] Clearly flags all legal and company-specific items requiring confirmation.
+- [x] Does not present unverified copy as legally approved.
+- [x] Readable typography, semantic headings, and Light/Dark theme support.
+- [x] Zero TypeScript `any` or broken links.

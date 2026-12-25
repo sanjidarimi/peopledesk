@@ -3,6 +3,7 @@ import { SectionHeading } from "@/components/public/SectionHeading";
 import { FAQAccordion } from "@/components/public/FAQAccordion";
 import type { FAQItem } from "@/components/public/FAQAccordion";
 import { CTASection } from "@/components/public/CTASection";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
 interface FAQCategory {
   id: string;
@@ -208,6 +209,12 @@ const faqCategories: FAQCategory[] = [
 ];
 
 export default function FAQPage() {
+  useDocumentMeta({
+    title: "FAQ — PeopleDesk",
+    description:
+      "Answers to frequently asked questions about PeopleDesk, roles, security, employee management, projects, tasks, attendance, leave, and payroll.",
+  });
+
   return (
     <div className="animate-fade-in">
       <PageHeader

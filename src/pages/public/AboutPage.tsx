@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/public/PageHeader";
 import { SectionHeading } from "@/components/public/SectionHeading";
 import { FeatureCard } from "@/components/public/FeatureCard";
 import { CTASection } from "@/components/public/CTASection";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
 interface ValueItem {
   icon: LucideIcon;
@@ -87,6 +88,12 @@ const organizationBenefits = [
 ];
 
 export default function AboutPage() {
+  useDocumentMeta({
+    title: "About PeopleDesk — Workforce & Project Management",
+    description:
+      "Learn about PeopleDesk's purpose, mission, vision, core values, and the HR and project workflows it unifies.",
+  });
+
   return (
     <div className="animate-fade-in">
       <PageHeader

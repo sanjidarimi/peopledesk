@@ -37,10 +37,10 @@ Perform targeted manual and automated verification covering every acceptance cri
 
 ## Acceptance Criteria
 
-- [ ] All seven public routes and internal navigation links verified with zero broken links or console errors.
-- [ ] Mobile navigation and responsive layouts verified across viewports.
-- [ ] Contact form validation and honest unconfigured/error states verified.
-- [ ] Unauthenticated vs. authenticated `/` behavior verified for both Admin and Employee roles.
-- [ ] Protected routes and deep links remain enforced and functional.
-- [ ] Light and Dark theme consistency verified on all public pages.
-- [ ] Lint, TypeScript typecheck, unit tests, and production build pass (or any pre-existing failures are documented).
+- [x] All seven public routes and internal navigation links verified with zero broken links or console errors.
+- [x] Mobile navigation and responsive layouts verified across viewports.
+- [x] Contact form validation and honest unconfigured/error states verified.
+- [x] Unauthenticated vs. authenticated `/` behavior verified for both Admin and Employee roles.
+- [x] Protected routes and deep links remain enforced and functional.
+- [x] Light and Dark theme consistency verified on all public pages.
+- [x] Lint, TypeScript typecheck, unit tests, and production build pass (or any pre-existing failures are documented).

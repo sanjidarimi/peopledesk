@@ -11,12 +11,6 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { useAuth } from "@/hooks/useAuth";
 import HomePage from "./pages/public/HomePage";
-import AboutPage from "./pages/public/AboutPage";
-import FeaturesPage from "./pages/public/FeaturesPage";
-import ContactPage from "./pages/public/ContactPage";
-import FAQPage from "./pages/public/FAQPage";
-import PrivacyPage from "./pages/public/PrivacyPage";
-import TermsPage from "./pages/public/TermsPage";
 import DashboardPage from "./pages/DashboardPage";
 import EmployeeDashboardPage from "./pages/employee/EmployeeDashboardPage";
 import MyProfilePage from "./pages/employee/MyProfilePage";
@@ -36,6 +30,14 @@ import LoginPage from "./pages/LoginPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import NotFound from "./pages/NotFound";
 import { Loader2 } from "lucide-react";
+
+// Lazy-load inner public pages
+const AboutPage = lazy(() => import("./pages/public/AboutPage"));
+const FeaturesPage = lazy(() => import("./pages/public/FeaturesPage"));
+const ContactPage = lazy(() => import("./pages/public/ContactPage"));
+const FAQPage = lazy(() => import("./pages/public/FAQPage"));
+const PrivacyPage = lazy(() => import("./pages/public/PrivacyPage"));
+const TermsPage = lazy(() => import("./pages/public/TermsPage"));
 
 // Lazy-load heavy routes (recharts, jspdf, html2canvas, full project/task views)
 const ProjectDetailPage = lazy(() => import("./pages/ProjectDetailPage"));

@@ -24,6 +24,7 @@ import { FeatureCard } from "@/components/public/FeatureCard";
 import { CTASection } from "@/components/public/CTASection";
 import { FAQAccordion } from "@/components/public/FAQAccordion";
 import type { FAQItem } from "@/components/public/FAQAccordion";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
 interface CoreFeature {
   icon: LucideIcon;
@@ -297,6 +298,12 @@ function DashboardPreviewMock() {
 }
 
 export default function HomePage() {
+  useDocumentMeta({
+    title: "PeopleDesk — Workforce & Project Management",
+    description:
+      "Manage employees, attendance, leave, projects, tasks, team collaboration, payroll records, and analytics from one role-protected workspace.",
+  });
+
   return (
     <div className="animate-fade-in">
       {/* Hero Section */}

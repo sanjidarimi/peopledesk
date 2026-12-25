@@ -291,3 +291,19 @@ Defined in `supabase/migrations/20260306152000_57bffc48-d1b2-416d-a4af-e37fc0596
 ### Audit Verdict
 
 The project is a **functional MVP HR dashboard** covering authentication, employee CRUD, monthly attendance tracking, client-side offer/confirmation letter PDF export, basic event announcements with Mailgun email dispatch, and a dashboard overview. Before production use, the highest-priority gaps to address are: securing Edge Functions (`verify_jwt` and removing hardcoded credentials from `seed-admin`), adding RBAC/proper RLS scoping if multiple user types will exist, unifying branding/currency, completing activity logging and event edit/delete, adding proper form validation and query error states, and writing real tests.
+
+---
+
+## 12. Milestone 2 (`M11` / `v2.1`) — Public Website & Marketing Pages
+
+See [m11-final-implementation-report.md](./m11-final-implementation-report.md) for the complete 8-part Final Implementation Report.
+
+| Area | Implemented Files | Status |
+| --- | --- | --- |
+| **Routing & Public Layout (`M11-02`)** | `src/App.tsx`, `src/lib/routing.ts`, `src/components/ProtectedRoute.tsx`, `src/components/public/PublicLayout.tsx` | ✅ Completed |
+| **Shared Public Components (`M11-03`)** | `src/components/public/{PublicNavbar,MobileNavigation,PublicFooter,PageHeader,SectionHeading,FeatureCard,CTASection,FAQAccordion}.tsx` | ✅ Completed |
+| **Public Pages (`M11-04`–`M11-06`, `M11-08`)** | `src/pages/public/{HomePage,AboutPage,FeaturesPage,FAQPage}.tsx` | ✅ Completed |
+| **Contact Page (`M11-07`)** | `src/pages/public/ContactPage.tsx`, `src/lib/validation/contact.ts` | 🟡 Partially Completed (validated UI & honest unconfigured notice; backend endpoint pending) |
+| **Legal Drafts (`M11-09`, `M11-10`)** | `src/pages/public/{PrivacyPage,TermsPage}.tsx` | 🟡 Partially Completed (drafts complete; legal/company confirmation pending) |
+| **SEO, Accessibility & Lazy Loading (`M11-11`)** | `src/hooks/useDocumentMeta.ts`, `index.html`, `src/index.css`, `src/App.tsx`, `src/components/public/PublicLayout.tsx` | ✅ Completed |
+| **Tests & Verification (`M11-12`)** | `ContactPage.test.tsx`, `PublicNavbar.test.tsx`, `useDocumentMeta.test.ts`, `routing.test.ts`, `ProtectedRoute.test.tsx`, `e2e/smoke.spec.ts` | ✅ Completed (`84/84` unit tests, `tsc`, build pass; live Playwright & 5 pre-existing lint errors outside M11 noted) |

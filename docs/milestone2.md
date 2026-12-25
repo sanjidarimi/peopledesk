@@ -234,3 +234,15 @@ After implementation, provide:
 6. Test, lint, typecheck, and production build results.
 7. Remaining issues and incomplete tasks.
 8. Updated milestone documentation showing completed, partially completed, and pending work.
+
+---
+
+## Implementation Status (`M11` / `v2.1`)
+
+See [m11-final-implementation-report.md](./m11-final-implementation-report.md) for the full 8-part Final Implementation Report and [m2-issues1.md](./m2-issues1.md) for the issue checklist.
+
+- **Completed:** `M11-01` (audit), `M11-02` (public routing & layout foundation), `M11-03` (shared public components), `M11-04` (Home page), `M11-05` (About page), `M11-06` (Features page), `M11-08` (FAQ page), `M11-11` (SEO, accessibility & lazy loading), `M11-12` (unit tests, typecheck, build & lint verification), `M11-13` (docs & final report).
+- **Partially Completed (External / Legal Items Pending):**
+  - `M11-07` Contact Page — client-side validation and UI states complete; live submission Edge Function not configured (honest error/unconfigured state shown).
+  - `M11-09` Privacy Policy & `M11-10` Terms & Conditions — draft pages complete; legal entity, contact, jurisdiction, retention, and approval details flagged for confirmation.
+- **Pending:** Live Playwright E2E run against a running server with credentials; public contact backend integration; legal review/approval; optional branding unification (`PeopleDesk` vs. `techzaa-logo.webp`).

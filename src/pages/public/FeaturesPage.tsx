@@ -29,6 +29,7 @@ import { PageHeader } from "@/components/public/PageHeader";
 import { SectionHeading } from "@/components/public/SectionHeading";
 import { FeatureCard } from "@/components/public/FeatureCard";
 import { CTASection } from "@/components/public/CTASection";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
 interface FeatureItem {
   icon: LucideIcon;
@@ -354,6 +355,12 @@ function StaticReportsPreview() {
 }
 
 export default function FeaturesPage() {
+  useDocumentMeta({
+    title: "Features — PeopleDesk",
+    description:
+      "Explore PeopleDesk capabilities across HRM, employee self-service, attendance, leave, projects, tasks, collaboration, payroll, documents, and reports.",
+  });
+
   return (
     <div className="animate-fade-in">
       <PageHeader
