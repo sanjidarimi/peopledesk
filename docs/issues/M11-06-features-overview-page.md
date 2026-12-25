@@ -42,9 +42,9 @@ Include static UI previews/cards only — never fetch or display private applica
 
 ## Acceptance Criteria
 
-- [ ] `FeaturesPage.tsx` created and routed at `/features`.
-- [ ] All seven required feature categories are present with Lucide React icons and concise descriptions.
-- [ ] Relevant static product UI previews included without querying private data.
-- [ ] Every advertised capability is verified against `docs/completed.md`.
-- [ ] Responsive across desktop, tablet, and mobile in both Light and Dark themes.
-- [ ] Zero TypeScript `any` or console errors.
+- [x] `FeaturesPage.tsx` created and routed at `/features`.
+- [x] All seven required feature categories are present with Lucide React icons and concise descriptions.
+- [x] Relevant static product UI previews included without querying private data.
+- [x] Every advertised capability is verified against `docs/completed.md`.
+- [x] Responsive across desktop, tablet, and mobile in both Light and Dark themes.
+- [x] Zero TypeScript `any` or console errors.

@@ -43,9 +43,9 @@ Include all six required categories:
 
 ## Acceptance Criteria
 
-- [ ] `FAQPage.tsx` created and routed at `/faq`.
-- [ ] All six required FAQ categories are present and clearly organized.
-- [ ] Every answer accurately reflects implemented features in `docs/completed.md`.
-- [ ] Accordion expand/collapse works smoothly with mouse and keyboard.
-- [ ] Responsive across desktop, tablet, and mobile in both Light and Dark themes.
-- [ ] Zero TypeScript `any` or console errors.
+- [x] `FAQPage.tsx` created and routed at `/faq`.
+- [x] All six required FAQ categories are present and clearly organized.
+- [x] Every answer accurately reflects implemented features in `docs/completed.md`.
+- [x] Accordion expand/collapse works smoothly with mouse and keyboard.
+- [x] Responsive across desktop, tablet, and mobile in both Light and Dark themes.
+- [x] Zero TypeScript `any` or console errors.

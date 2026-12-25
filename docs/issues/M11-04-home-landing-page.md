@@ -42,11 +42,11 @@ Include the following sections:
 
 ## Acceptance Criteria
 
-- [ ] `HomePage.tsx` created and routed at `/` for unauthenticated visitors.
-- [ ] All required sections render cleanly with clear visual hierarchy.
-- [ ] Only capabilities supported by the existing implementation are showcased.
-- [ ] No fabricated customer numbers, testimonials, awards, or live private data appear.
-- [ ] Primary and secondary CTAs link to valid routes (`/login`, `/features`, `/contact`).
-- [ ] Responsive across desktop, tablet, and mobile viewports.
-- [ ] Works consistently in Light and Dark themes.
-- [ ] Zero TypeScript `any` or console errors.
+- [x] `HomePage.tsx` created and routed at `/` for unauthenticated visitors.
+- [x] All required sections render cleanly with clear visual hierarchy.
+- [x] Only capabilities supported by the existing implementation are showcased.
+- [x] No fabricated customer numbers, testimonials, awards, or live private data appear.
+- [x] Primary and secondary CTAs link to valid routes (`/login`, `/features`, `/contact`).
+- [x] Responsive across desktop, tablet, and mobile viewports.
+- [x] Works consistently in Light and Dark themes.
+- [x] Zero TypeScript `any` or console errors.

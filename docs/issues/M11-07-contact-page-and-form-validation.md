@@ -39,10 +39,10 @@ Build `ContactPage.tsx` using existing form/validation conventions (`react-hook-
 
 ## Acceptance Criteria
 
-- [ ] `ContactPage.tsx` created and routed at `/contact`.
-- [ ] All four fields (`name`, `email`, `subject`, `message`) have client-side validation with inline errors.
-- [ ] Loading, success, and error states are implemented.
-- [ ] No false/simulated success message is shown when submission backend is not configured.
-- [ ] Only verified contact details are used; missing company details are flagged for confirmation.
-- [ ] Backend integration status and missing submission endpoint are documented.
-- [ ] Zero TypeScript `any` or console errors.
+- [x] `ContactPage.tsx` created and routed at `/contact`.
+- [x] All four fields (`name`, `email`, `subject`, `message`) have client-side validation with inline errors.
+- [x] Loading, success, and error states are implemented.
+- [x] No false/simulated success message is shown when submission backend is not configured.
+- [x] Only verified contact details are used; missing company details are flagged for confirmation.
+- [x] Backend integration status and missing submission endpoint are documented.
+- [x] Zero TypeScript `any` or console errors.

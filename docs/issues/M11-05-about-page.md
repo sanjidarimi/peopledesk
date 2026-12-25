@@ -37,9 +37,9 @@ Build `AboutPage.tsx` using `PageHeader`, `SectionHeading`, `FeatureCard`, and `
 
 ## Acceptance Criteria
 
-- [ ] `AboutPage.tsx` created and routed at `/about`.
-- [ ] Includes introduction, mission, vision, core values, problems addressed, and organizational benefits.
-- [ ] Contains zero fabricated company history, statistics, customer logos, awards, or testimonials.
-- [ ] Reuses shared public components and existing theme tokens.
-- [ ] Responsive across desktop, tablet, and mobile in both Light and Dark themes.
-- [ ] Zero TypeScript `any` or broken links.
+- [x] `AboutPage.tsx` created and routed at `/about`.
+- [x] Includes introduction, mission, vision, core values, problems addressed, and organizational benefits.
+- [x] Contains zero fabricated company history, statistics, customer logos, awards, or testimonials.
+- [x] Reuses shared public components and existing theme tokens.
+- [x] Responsive across desktop, tablet, and mobile in both Light and Dark themes.
+- [x] Zero TypeScript `any` or broken links.
